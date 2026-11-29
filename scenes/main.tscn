@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dgx64fmceyigw"]
 
 [ext_resource type="MeshLibrary" uid="uid://c8hwca42htdxy" path="res://Maze_Library.tres" id="1_sugp2"]
-[ext_resource type="Script" uid="uid://cc1maibnu0xv" path="res://scripts/grid_map/grid_map.gd" id="2_jyhfs"]
+[ext_resource type="Script" uid="uid://b7yu71iurouyd" path="res://scripts/map/map_generation_v2.gd" id="2_sugp2"]
 [ext_resource type="PackedScene" uid="uid://dkwatx0ruyqiw" path="res://scenes/player.tscn" id="3_tbgi4"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tipki"]
@@ -21,7 +21,7 @@ sky = SubResource("Sky_jyhfs")
 mesh_library = ExtResource("1_sugp2")
 cell_size = Vector3(3, 3, 3)
 cell_center_y = false
-script = ExtResource("2_jyhfs")
+script = ExtResource("2_sugp2")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1537629569]
 visible = false

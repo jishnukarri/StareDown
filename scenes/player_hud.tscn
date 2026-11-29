@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://de2l1kxm3tj3o"]
+
+[ext_resource type="Script" uid="uid://cvtaj7o7li6pk" path="res://scripts/player/minimap.gd" id="1_mlvnn"]
+
+[node name="HUD" type="Control" unique_id=288297714]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="stamina_bar" type="ProgressBar" parent="." unique_id=1152876018]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 619.0
+offset_right = -947.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+show_percentage = false
+
+[node name="minimap" type="Control" parent="." unique_id=627915252]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 13.0
+offset_top = 457.0
+offset_right = -958.0
+offset_bottom = -45.0
+script = ExtResource("1_mlvnn")
+
+[node name="mini_map_canvas" type="CanvasLayer" parent="minimap" unique_id=1304529384]
