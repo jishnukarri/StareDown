@@ -21,6 +21,8 @@ extends CharacterBody3D
 @export var sprint_step_interval: float = 0.32
 @export var random_step_sound: bool = false
 
+@onready var stamina_bar: ProgressBar = find_child("stamina_bar",true,false)
+
 
 @onready var footstep_player: AudioStreamPlayer3D = $"footstep_player"
 @onready var camera: Camera3D = $Camera3D
@@ -43,8 +45,9 @@ var stamina: float = 100.0
 var regen_timer: float = 0.0
 var is_exhausted: bool = false
 var pulse_timer: float = 0.0
-var stamina_bar: ProgressBar
 var vignette_rect: TextureRect
+
+
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -94,7 +97,6 @@ func _build_hud() -> void:
 	canvas.add_child(vignette_rect)
 	
 	# Minimalist stamina bar in bottom-left
-	stamina_bar = ProgressBar.new()
 	stamina_bar.min_value = 0.0
 	stamina_bar.max_value = max_stamina
 	stamina_bar.value = stamina
