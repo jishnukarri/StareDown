@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dkwatx0ruyqiw"]
 
 [ext_resource type="Script" uid="uid://b2v1v21i7qov5" path="res://scripts/player/player.gd" id="1_g2els"]
+[ext_resource type="PackedScene" uid="uid://de2l1kxm3tj3o" path="res://scenes/player_hud.tscn" id="2_dqkch"]
 [ext_resource type="PackedScene" uid="uid://53oaf0rt0whu" path="res://flashlight.glb" id="2_qhqgy"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dqkch"]
@@ -9,8 +10,10 @@ height = 1.7
 
 [node name="Player" type="Node3D" unique_id=1924436231]
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1432753479]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1432753479 groups=["player"]]
 script = ExtResource("1_g2els")
+
+[node name="HUD" parent="Player" unique_id=288297714 instance=ExtResource("2_dqkch")]
 
 [node name="footstep_player" type="AudioStreamPlayer3D" parent="Player" unique_id=256550712]
 volume_db = 10.0
