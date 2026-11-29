@@ -17,6 +17,7 @@ extends CharacterBody3D
 	preload("res://assets/sound_effects/Footsteps_3.wav"),
 	preload("res://assets/sound_effects/Footsteps_4.wav")
 ]
+@export var flashlight_tick_sound: AudioStream = preload("res://assets/sound_effects/flashlight_click.wav")
 @export var walk_step_interval: float = 0.5
 @export var sprint_step_interval: float = 0.32
 @export var random_step_sound: bool = false
@@ -28,6 +29,8 @@ extends CharacterBody3D
 @onready var camera: Camera3D = $Camera3D
 @onready var flashlight_mesh: Node3D = find_child("flashlight", true, false)
 @onready var spotlight: SpotLight3D = find_child("SpotLight3D", true, false)
+
+@onready var flashlight_sound_effect: AudioStreamPlayer3D = $flashlight_sound_effect
 
 
 var _step_index: int = 0
@@ -168,6 +171,8 @@ func apply_look(rotation_delta: Vector2, sway_delta: Vector2) -> void:
 
 func _toggle_flashlight() -> void:
 	flashlight_on = not flashlight_on
+	flashlight_sound_effect.stream = flashlight_tick_sound
+	flashlight_sound_effect.play()
 	if spotlight:
 		spotlight.visible = flashlight_on
 	if flashlight_mesh:

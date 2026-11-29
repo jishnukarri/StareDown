@@ -1,11 +1,11 @@
 [gd_resource type="MeshLibrary" format=4 uid="uid://c8hwca42htdxy"]
 
-[ext_resource type="Texture2D" uid="uid://duu8rdaj3hw4f" path="res://assets/models/maze structures_Screenshot 2026-11-21 204231.png" id="1_5p2y8"]
-[ext_resource type="Texture2D" uid="uid://njfg74y7jpcm" path="res://assets/models/maze structures_Screenshot 2026-11-21 194601.png" id="2_786cu"]
-[ext_resource type="Texture2D" uid="uid://eyg4oerr2vhc" path="res://assets/models/maze structures_Screenshot 2026-11-21 210743.png" id="3_760oa"]
-[ext_resource type="Texture2D" uid="uid://cmk4yethaj2xj" path="res://assets/models/maze structures_Screenshot 2026-11-21 193940.png" id="4_e0ahq"]
-[ext_resource type="Texture2D" uid="uid://dja3s6le62eb0" path="res://assets/models/maze structures_Screenshot 2026-11-21 195307.png" id="5_g8b21"]
-[ext_resource type="Texture2D" uid="uid://c47l3txuixaim" path="res://assets/models/maze structures_Screenshot 2026-11-21 192413.png" id="6_4wopr"]
+[ext_resource type="Texture2D" uid="uid://uybfchuo6j8i" path="res://assets/models/maze structures_Screenshot 2026-11-21 204231.png" id="1_5p2y8"]
+[ext_resource type="Texture2D" uid="uid://ddtc6g2pblwxu" path="res://assets/models/maze structures_Screenshot 2026-11-21 194601.png" id="2_786cu"]
+[ext_resource type="Texture2D" uid="uid://t3ebvkvtox53" path="res://assets/models/maze structures_Screenshot 2026-11-21 210743.png" id="3_760oa"]
+[ext_resource type="Texture2D" uid="uid://dr18xpjtfm2l3" path="res://assets/models/maze structures_Screenshot 2026-11-21 193940.png" id="4_e0ahq"]
+[ext_resource type="Texture2D" uid="uid://bmycppc8uvl04" path="res://assets/models/maze structures_Screenshot 2026-11-21 195307.png" id="5_g8b21"]
+[ext_resource type="Texture2D" uid="uid://huo4akvmf5f1" path="res://assets/models/maze structures_Screenshot 2026-11-21 192413.png" id="6_4wopr"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o51ek"]
 resource_name = "Material"

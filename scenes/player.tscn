@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b2v1v21i7qov5" path="res://scripts/player/player.gd" id="1_g2els"]
 [ext_resource type="PackedScene" uid="uid://de2l1kxm3tj3o" path="res://scenes/player_hud.tscn" id="2_dqkch"]
-[ext_resource type="PackedScene" uid="uid://53oaf0rt0whu" path="res://flashlight.glb" id="2_qhqgy"]
+[ext_resource type="PackedScene" uid="uid://53oaf0rt0whu" path="res://assets/blender/flashlight.glb" id="2_qhqgy"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dqkch"]
 radius = 0.35
@@ -15,7 +15,11 @@ script = ExtResource("1_g2els")
 
 [node name="HUD" parent="Player" unique_id=288297714 instance=ExtResource("2_dqkch")]
 
+[node name="flashlight_sound_effect" type="AudioStreamPlayer3D" parent="Player" unique_id=187772742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2719856, 0.335573, -0.78782326)
+
 [node name="footstep_player" type="AudioStreamPlayer3D" parent="Player" unique_id=256550712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7266642, 0)
 volume_db = 10.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=534035327]

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://53oaf0rt0whu"
-path="res://.godot/imported/flashlight.glb-5a86a776b6e2d21aa0a19b2645a29a54.scn"
+uid="uid://cwtb4144vr8w5"
+path="res://.godot/imported/maze structures.glb-929f3f22634980dffd2f3a8684999983.scn"
 
 [deps]
 
-source_file="res://flashlight.glb"
-dest_files=["res://.godot/imported/flashlight.glb-5a86a776b6e2d21aa0a19b2645a29a54.scn"]
+source_file="res://assets/blender/maze structures.glb"
+dest_files=["res://.godot/imported/maze structures.glb-929f3f22634980dffd2f3a8684999983.scn"]
 
 [params]
 

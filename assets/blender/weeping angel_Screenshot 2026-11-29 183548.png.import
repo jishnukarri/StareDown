@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qlgtutvvbiqo"
-path.s3tc="res://.godot/imported/weeping angel_Screenshot 2026-11-29 183548.png-99ecd4495b84965d7d2f96149ddfdb9d.s3tc.ctex"
+uid="uid://ljajpaoetb4n"
+path.s3tc="res://.godot/imported/weeping angel_Screenshot 2026-11-29 183548.png-f287c81b1008874761fde510bd3e9535.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://weeping angel_Screenshot 2026-11-29 183548.png"
-dest_files=["res://.godot/imported/weeping angel_Screenshot 2026-11-29 183548.png-99ecd4495b84965d7d2f96149ddfdb9d.s3tc.ctex"]
+source_file="res://assets/blender/weeping angel_Screenshot 2026-11-29 183548.png"
+dest_files=["res://.godot/imported/weeping angel_Screenshot 2026-11-29 183548.png-f287c81b1008874761fde510bd3e9535.s3tc.ctex"]
 
 [params]
 

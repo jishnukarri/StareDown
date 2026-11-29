@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://ddwaph1k8j775"
-path="res://.godot/imported/weeping angel.glb-f3ee79a5da36298b3ae7429ac602d9c1.scn"
+path="res://.godot/imported/weeping angel.glb-d92bc5e10f17d25dd1febb8d38713522.scn"
 
 [deps]
 
-source_file="res://weeping angel.glb"
-dest_files=["res://.godot/imported/weeping angel.glb-f3ee79a5da36298b3ae7429ac602d9c1.scn"]
+source_file="res://assets/blender/weeping angel.glb"
+dest_files=["res://.godot/imported/weeping angel.glb-d92bc5e10f17d25dd1febb8d38713522.scn"]
 
 [params]
 
