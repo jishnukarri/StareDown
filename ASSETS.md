@@ -1,3 +1,13 @@
-Flashlight Battery: Rechargeable Lithium Ion Battery - https://sketchfab.com/3d-models/rechargeable-lithium-ion-battery-18650-5b384653539f4805ab44340b78e97953
+Flashlight Battery: Rechargeable Lithium Ion Battery - "Rechargeable Lithium Ion Battery - 18650" (https://skfb.ly/XO6V) by overevolve is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 
-Flashlight battery icon: https://pixelarticons.com/icon/battery/?googsrc=ai-uk
+Icon pack = https://kenney.nl/assets/game-icons
+
+Flashlight icon = https://voopixel.itch.io/flashlight?googsrc=ai-uk
+
+Dairy = "Notebook & Torn Page" (https://skfb.ly/oBCNn) by FrodoUndead is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+
+Cob webs = "Cobwebs" (https://skfb.ly/ouu9C) by DJMaesen is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+
+moss = "low poly Ivy" (https://skfb.ly/ovOCP) by spicybamer is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+
+skull

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/map/cobweb.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/blender/props/cobwebs.glb" id="1"]
+
+[node name="Cobweb" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, -0.9, 0)

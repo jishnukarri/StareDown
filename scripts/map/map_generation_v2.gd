@@ -62,7 +62,8 @@ func _ready() -> void:
 	noise_object.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	noise_object.fractal_type = FastNoiseLite.FRACTAL_RIDGED
 	noise_object.frequency = noise_frequency
-	noise_object.seed = randi()
+	noise_object.seed = map_seed if map_seed != 0 else randi()  # 0 = random every run
+	print("Maze seed: ", noise_object.seed)
 	
 	generate_map()
 	var player := get_tree().get_first_node_in_group("player")
@@ -85,6 +86,7 @@ func generate_map() -> void:
 	build_3d()
 	spawn_angel()
 	spawn_batteries()
+	PropPlacer.new().place(self, _generated, noise_object.seed ^ 0x5EED)
 	Globals.map_ready = true
 	Globals._map_generated.emit()
 
