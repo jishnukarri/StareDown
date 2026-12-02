@@ -3,6 +3,13 @@
 [ext_resource type="Script" uid="uid://cvtaj7o7li6pk" path="res://scripts/player/minimap.gd" id="1_mlvnn"]
 [ext_resource type="Script" uid="uid://bpyxwjj8nnmp8" path="res://scripts/player/full_map.gd" id="2_iraov"]
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_iraov"]
+load_path = "res://.godot/imported/Flashlight_small_range_sprite_sheet.png-d1d6bb2cff6e9a9f7198c6206444d3e2.ctex"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pyy8x"]
+atlas = SubResource("CompressedTexture2D_iraov")
+region = Rect2(136.6377, 289.7587, 46.39102, 59.065277)
+
 [node name="HUD" type="Control" unique_id=288297714]
 layout_mode = 3
 anchors_preset = 15
@@ -45,3 +52,28 @@ anchor_right = 1.0
 anchor_bottom = 0.99700004
 offset_bottom = 0.9439697
 script = ExtResource("2_iraov")
+
+[node name="battery_bar" type="ProgressBar" parent="." unique_id=566691608]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 939.0
+offset_top = 616.0
+offset_right = -14.0
+offset_bottom = -13.0
+grow_horizontal = 2
+grow_vertical = 2
+show_percentage = false
+
+[node name="flashlight icon" type="TextureRect" parent="." unique_id=701537267]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.99200004
+offset_left = 910.0
+offset_top = 609.0
+offset_right = -219.0
+offset_bottom = -4.31604
+texture = SubResource("AtlasTexture_pyy8x")
+expand_mode = 1

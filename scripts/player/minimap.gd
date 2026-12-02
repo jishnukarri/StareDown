@@ -56,6 +56,13 @@ func _draw() -> void:
 	var right := mid + dir.rotated(-2.5) * square_px * 0.5
 	draw_colored_polygon(PackedVector2Array([tip, left, right]), player_color)
 	
+	
+	for bat in get_tree().get_nodes_in_group("battery"):
+		var s: Vector2i = _maze.world_to_square(bat.global_position)
+		if absi(s.x - centre.x) <= view_radius and absi(s.y - centre.y) <= view_radius:
+			var p := Vector2(s.x - centre.x + view_radius + 0.5, s.y - centre.y + view_radius + 0.5) * square_px
+			draw_circle(p, square_px * 0.25, Color(0.4, 1.0, 0.4))
+			
 	for angel in get_tree().get_nodes_in_group("angel"):
 		var sq: Vector2i = _maze.world_to_square(angel.global_position)
 		var offset := Vector2(sq.x - centre.x + view_radius, sq.y - centre.y + view_radius)

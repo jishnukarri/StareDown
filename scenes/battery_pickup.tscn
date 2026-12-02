@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://coe55rx0svly"]
+
+[ext_resource type="Script" uid="uid://0t35r6tey2a4" path="res://scripts/player/battery_pickup.gd" id="1_arwcg"]
+[ext_resource type="PackedScene" uid="uid://b73pbr6qob0h1" path="res://assets/blender/rechargeable_lithium_ion_battery_-_18650.glb" id="1_uwm67"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pyy8x"]
+radius = 0.20410156
+height = 0.8887515
+
+[node name="Area3D" type="Area3D" unique_id=1479060788]
+script = ExtResource("1_arwcg")
+
+[node name="Sketchfab_Scene" parent="." unique_id=751329594 instance=ExtResource("1_uwm67")]
+transform = Transform3D(0.05, 0, 0, 0, -2.1855695e-09, -0.05, 0, 0.05, -2.1855695e-09, 0, 0.7439494, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=472485696]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.7439494, 0.015738249)
+shape = SubResource("CapsuleShape3D_pyy8x")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1210473079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7439494, 0)
+light_color = Color(0, 0.5019608, 0, 1)
+omni_range = 0.76803964

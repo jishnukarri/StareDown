@@ -10,6 +10,9 @@ extends CharacterBody3D
 @export var stamina_regen_rate: float = 1000.0
 @export var regen_delay: float = 0
 @export var exhausted_fov_drop: float = 16.0
+@export var max_battery: float = 100.0
+@export var battery_drain: float = 1.2
+@export var low_battery: float = 0.2
 
 @export var footstep_sounds: Array[AudioStream] = [
 	preload("res://assets/sound_effects/Footsteps_1.wav"),
@@ -29,6 +32,7 @@ extends CharacterBody3D
 @onready var camera: Camera3D = $Camera3D
 @onready var flashlight_mesh: Node3D = find_child("flashlight", true, false)
 @onready var spotlight: SpotLight3D = find_child("SpotLight3D", true, false)
+@onready var battery_bar: ProgressBar = find_child("battery_bar", true, false)
 
 @onready var flashlight_sound_effect: AudioStreamPlayer3D = $flashlight_sound_effect
 
@@ -49,6 +53,8 @@ var regen_timer: float = 0.0
 var is_exhausted: bool = false
 var pulse_timer: float = 0.0
 var vignette_rect: TextureRect
+var battery: float = 100.0
+var _base_light_energy: float = 1.0
 
 
 
@@ -68,7 +74,10 @@ func _ready() -> void:
 			camera.add_child(spotlight)
 			spotlight.position = Vector3(saved_pos.x, saved_pos.y - camera.position.y, saved_pos.z)
 		base_spotlight_rot = spotlight.rotation
-
+	battery = max_battery
+	if spotlight:
+		_base_light_energy = spotlight.light_energy
+		
 func _build_hud() -> void:
 	var canvas := CanvasLayer.new()
 	add_child(canvas)
@@ -144,7 +153,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("flashlight"):
 		_toggle_flashlight()
-		print("A")
 
 @export var controller_sensitivity: float = 2.5
 
@@ -170,9 +178,13 @@ func apply_look(rotation_delta: Vector2, sway_delta: Vector2) -> void:
 	mouse_sway += sway_delta
 
 func _toggle_flashlight() -> void:
-	flashlight_on = not flashlight_on
 	flashlight_sound_effect.stream = flashlight_tick_sound
 	flashlight_sound_effect.play()
+	if not flashlight_on and battery <= 0.0:
+		flashlight_sound_effect.play()
+		return
+	
+	flashlight_on = not flashlight_on
 	if spotlight:
 		spotlight.visible = flashlight_on
 	if flashlight_mesh:
@@ -226,6 +238,7 @@ func _physics_process(delta: float) -> void:
 	var is_sprinting := wants_sprint and stamina > 0.0 and not is_exhausted
 	
 	_update_stamina(delta, is_sprinting)
+	_update_battery(delta)
 	_update_exhaustion_visuals(delta)
 	_update_footsteps(delta,is_moving,is_sprinting)
 	var current_speed := sprint_speed if is_sprinting else walk_speed
@@ -306,3 +319,38 @@ func _update_flashlight_motion(delta: float, is_moving: bool, is_sprinting: bool
 	
 	if spotlight:
 		spotlight.rotation = spotlight.rotation.lerp(base_spotlight_rot + sway_rot, delta * 12.0)
+
+func _update_battery(delta: float) -> void:
+	if flashlight_on:
+		battery = maxf(0.0, battery - battery_drain * delta)
+		if battery <= 0.0:
+			_toggle_flashlight()  # dies
+
+	var charge := battery / max_battery
+	if spotlight and flashlight_on:
+		var energy := _base_light_energy
+		if charge < low_battery:
+			# Dimmer the lower it gets, and flickers more often.
+			var low := charge / low_battery
+			energy *= lerpf(0.35, 1.0, low)
+			if randf() < lerpf(0.25, 0.02, low):
+				energy *= randf_range(0.0, 0.5)
+		spotlight.light_energy = energy
+
+	if battery_bar:
+		battery_bar.value = battery
+		var fill := battery_bar.get_theme_stylebox("fill") as StyleBoxFlat
+		if fill:
+			if charge > 0.5:
+				fill.bg_color = Color(0.45, 0.85, 0.45, 0.9)   # green
+			elif charge > low_battery:
+				fill.bg_color = Color(0.95, 0.8, 0.3, 0.9)     # yellow
+			else:
+				fill.bg_color = Color(0.85, 0.25, 0.25, 0.9)   # red
+		# Blink when low so the player notices
+		battery_bar.modulate.a = 1.0 if charge > low_battery else 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.01)
+
+
+## Called by battery pickups.
+func add_battery(amount: float) -> void:
+	battery = minf(max_battery, battery + amount)

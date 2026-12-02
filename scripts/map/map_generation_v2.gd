@@ -5,6 +5,10 @@ extends GridMap
 @export var min_region_size: int = 3
 @export var map_seed: int = 0
 @export var angel_scene: PackedScene = preload("res://scenes/angel.tscn")
+@export var battery_scene: PackedScene = preload("res://scenes/battery_pickup.tscn")
+@export_range(0.0, 1.0) var battery_chance: float = 0.5
+@export var item_height: float = 0.5
+@export var battery_zone_size: int = 8
 
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
@@ -80,6 +84,7 @@ func generate_map() -> void:
 	#print_map()
 	build_3d()
 	spawn_angel()
+	spawn_batteries()
 	Globals.map_ready = true
 	Globals._map_generated.emit()
 
@@ -507,3 +512,31 @@ func _find_cell(type: int) -> Vector2i:
 			if get_cell(x, z) == type:
 				return Vector2i(x, z)
 	return Vector2i.ZERO
+
+func spawn_batteries() -> void:
+	if battery_scene == null:
+		return
+	var placed := 0
+	for zone_z in range(0, Globals.MAP_SIZE, battery_zone_size):
+		for zone_x in range(0, Globals.MAP_SIZE, battery_zone_size):
+			var dead_ends: Array[Vector2i] = []
+			var corridors: Array[Vector2i] = []
+			for z in range(zone_z, mini(zone_z + battery_zone_size, Globals.MAP_SIZE)):
+				for x in range(zone_x, mini(zone_x + battery_zone_size, Globals.MAP_SIZE)):
+					if get_cell(x, z) != Globals.CellType.CORRIDOR:
+						continue
+					if count_sides(open_mask(x, z)) == 1:
+						dead_ends.append(Vector2i(x, z))
+					else:
+						corridors.append(Vector2i(x, z))
+			var options := dead_ends if not dead_ends.is_empty() else corridors
+			if options.is_empty():
+				continue
+			var sq: Vector2i = options.pick_random()
+			var b: Node3D = battery_scene.instantiate()
+			b.position = map_to_local(square_to_cell(sq.x, sq.y))
+			b.position.y = item_height
+			b.add_to_group("battery")
+			_generated.add_child(b)
+			placed += 1
+	print("Batteries placed: ", placed)
