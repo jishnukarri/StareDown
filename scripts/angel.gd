@@ -1,0 +1,162 @@
+extends CharacterBody3D
+
+
+@export var move_speed: float = 3.5
+@export var light_range_bonus: float = 0.0
+@export var ping_min: float = 20.0
+@export var ping_max: float = 30.0
+@export var torch_on_limit: float = 30.0
+@export var min_explore_distance: int = 8
+
+const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+
+var _maze: Node
+var _player: Node3D
+var _path: Array[Vector2i] = []
+var _hunting := false
+var _caught := false
+var _ping_timer: float = 0.0
+var _torch_on_time: float = 0.0
+
+@onready var touch_area: Area3D = $Area3D
+
+
+func _ready() -> void:
+	add_to_group("angel")
+	_maze = get_tree().get_first_node_in_group("maze")
+	_player = get_tree().get_first_node_in_group("player")
+	touch_area.body_entered.connect(_on_body_entered)
+	_ping_timer = randf_range(ping_min, ping_max)
+
+
+func _physics_process(delta: float) -> void:
+	if _caught or not _player:
+		return
+
+	_update_ping(delta)
+
+	if is_on_floor():
+		velocity.y = 0.0
+	else:
+		velocity.y += get_gravity().y * delta
+
+	if is_lit():
+		velocity.x = 0.0
+		velocity.z = 0.0
+	else:
+		_follow_path()
+		_face_player()
+
+	move_and_slide()
+
+
+
+func _update_ping(delta: float) -> void:
+	if _player.flashlight_on:
+		_torch_on_time += delta
+	else:
+		_torch_on_time = 0.0
+
+	_ping_timer -= delta
+	if _ping_timer > 0.0:
+		return
+	_ping_timer = randf_range(ping_min, ping_max)
+
+	if _torch_on_time >= torch_on_limit:
+		var player_square: Vector2i = _maze.world_to_square(_player.global_position)
+		var path := _find_path(_current_square(), player_square)
+		if not path.is_empty():
+			_path = path
+			_hunting = true
+
+
+
+func _follow_path() -> void:
+	if _path.is_empty():
+		_hunting = false
+		_choose_explore_target()
+		if _path.is_empty():
+			velocity.x = 0.0
+			velocity.z = 0.0
+			return
+
+	var next: Vector2i = _path[0]
+	var goal: Vector3 = _maze.to_global(_maze.map_to_local(_maze.square_to_cell(next.x, next.y)))
+	goal.y = global_position.y
+	var to_goal := goal - global_position
+	if to_goal.length() < 0.2:
+		_path.pop_front()
+		return
+	var walk := to_goal.normalized() * move_speed
+	velocity.x = walk.x
+	velocity.z = walk.z
+
+
+func _choose_explore_target() -> void:
+	var here := _current_square()
+	for attempt in 40:
+		var target := Vector2i(randi_range(0, Globals.MAP_SIZE - 1), randi_range(0, Globals.MAP_SIZE - 1))
+		if not _maze.is_walkable(target.x, target.y):
+			continue
+		if absi(target.x - here.x) + absi(target.y - here.y) < min_explore_distance:
+			continue
+		var path := _find_path(here, target)
+		if not path.is_empty():
+			_path = path
+			return
+
+
+func _current_square() -> Vector2i:
+	return _maze.world_to_square(global_position)
+
+
+## Shortest walkable path (BFS). Returns squares to visit, not including `from`.
+func _find_path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if from == to or not _maze.is_walkable(to.x, to.y):
+		return result
+	var came_from := {from: from}
+	var queue: Array[Vector2i] = [from]
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_front()
+		if cell == to:
+			break
+		for dir in DIRS:
+			var next := cell + dir
+			if not came_from.has(next) and _maze.is_walkable(next.x, next.y):
+				came_from[next] = cell
+				queue.push_back(next)
+	if not came_from.has(to):
+		return result
+	var step := to
+	while step != from:
+		result.append(step)
+		step = came_from[step]
+	result.reverse()
+	return result
+
+
+func _face_player() -> void:
+	var look := _player.global_position
+	look.y = global_position.y
+	if global_position.distance_to(look) > 0.1:
+		look_at(look, Vector3.UP)
+
+
+func is_lit() -> bool:
+	if not _player.flashlight_on or not _player.spotlight:
+		return false
+	var light: SpotLight3D = _player.spotlight
+	var to_me := global_position + Vector3.UP - light.global_position
+	if to_me.length() > light.spot_range + light_range_bonus:
+		return false
+	var beam_dir := -light.global_transform.basis.z
+	var angle := rad_to_deg(beam_dir.angle_to(to_me.normalized()))
+	return angle <= light.spot_angle
+
+
+func _on_body_entered(body: Node) -> void:
+	if _caught or not body.is_in_group("player"):
+		return
+	_caught = true
+	_maze.call_deferred("play_caught_sequence")

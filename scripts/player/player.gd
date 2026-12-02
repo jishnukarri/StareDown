@@ -6,9 +6,9 @@ extends CharacterBody3D
 @export var mouse_sensitivity: float = 0.0025
 
 @export var max_stamina: float = 100.0
-@export var stamina_drain_rate: float = 25.0
-@export var stamina_regen_rate: float = 16.0
-@export var regen_delay: float = 1.0
+@export var stamina_drain_rate: float = 1.0
+@export var stamina_regen_rate: float = 1000.0
+@export var regen_delay: float = 0
 @export var exhausted_fov_drop: float = 16.0
 
 @export var footstep_sounds: Array[AudioStream] = [

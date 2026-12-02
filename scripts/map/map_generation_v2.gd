@@ -4,6 +4,7 @@ extends GridMap
 @export var noise_frequency: float = 0.1
 @export var min_region_size: int = 3
 @export var map_seed: int = 0
+@export var angel_scene: PackedScene = preload("res://scenes/angel.tscn")
 
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
@@ -63,7 +64,11 @@ func _ready() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		player.global_position = get_spawn_world_position()
-	
+		
+func regenerate() -> void:
+	noise_object.seed = randi()
+	generate_map()
+
 func generate_map() -> void:
 	init_cells()
 	fix_diagonals()
@@ -74,6 +79,7 @@ func generate_map() -> void:
 	place_spawn_and_exit()
 	#print_map()
 	build_3d()
+	spawn_angel()
 	Globals.map_ready = true
 	Globals._map_generated.emit()
 
@@ -452,3 +458,52 @@ func get_spawn_world_position() -> Vector3:
 			if get_cell(x, z) == Globals.CellType.SPAWN:
 				return to_global(map_to_local(square_to_cell(x, z))) + (Vector3.UP * 3)
 	return global_position
+	
+	
+func spawn_angel() -> void:
+	if angel_scene == null:
+		return
+	var spawn := _find_cell(Globals.CellType.SPAWN)
+	var dist := _distance_map(spawn)
+	var max_dist := 0
+	for d in dist:
+		max_dist = maxi(max_dist, d)
+
+	var far: Array[Vector2i] = []
+	for z in Globals.MAP_SIZE:
+		for x in Globals.MAP_SIZE:
+			if dist[idx(x, z)] >= max_dist / 2 and get_cell(x, z) == Globals.CellType.CORRIDOR:
+				far.append(Vector2i(x, z))
+	
+	if far.is_empty():
+		return
+
+	var angel: Node3D = angel_scene.instantiate()
+	var sq: Vector2i = far.pick_random()
+	angel.position = map_to_local(square_to_cell(sq.x, sq.y)) + Vector3.UP * 3.0
+	angel.add_to_group("angel")
+	_generated.add_child(angel)
+	print("Angel spawned at square ", sq, "  world pos ", angel.global_position)
+
+func _distance_map(start: Vector2i) -> PackedInt32Array:
+	var dist := PackedInt32Array()
+	dist.resize(Globals.MAP_SIZE * Globals.MAP_SIZE)
+	dist.fill(-1)
+	dist[idx(start.x, start.y)] = 0
+	var queue: Array[Vector2i] = [start]
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_front()
+		for dir in DIRS:
+			var next := cell + dir
+			if is_walkable(next.x, next.y) and dist[idx(next.x, next.y)] == -1:
+				dist[idx(next.x, next.y)] = dist[idx(cell.x, cell.y)] + 1
+				queue.push_back(next)
+	return dist
+
+
+func _find_cell(type: int) -> Vector2i:
+	for z in Globals.MAP_SIZE:
+		for x in Globals.MAP_SIZE:
+			if get_cell(x, z) == type:
+				return Vector2i(x, z)
+	return Vector2i.ZERO

@@ -55,3 +55,9 @@ func _draw() -> void:
 	var left := mid + dir.rotated(2.5) * square_px * 0.5
 	var right := mid + dir.rotated(-2.5) * square_px * 0.5
 	draw_colored_polygon(PackedVector2Array([tip, left, right]), player_color)
+	
+	for angel in get_tree().get_nodes_in_group("angel"):
+		var sq: Vector2i = _maze.world_to_square(angel.global_position)
+		var offset := Vector2(sq.x - centre.x + view_radius, sq.y - centre.y + view_radius)
+		if absi(sq.x - centre.x) <= view_radius and absi(sq.y - centre.y) <= view_radius:
+			draw_circle((offset + Vector2(0.5, 0.5)) * square_px, square_px * 0.35, Color(0.6, 0.2, 1.0))

@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://dmagypfdl0reh"]
+
+[ext_resource type="PackedScene" uid="uid://ddwaph1k8j775" path="res://assets/blender/weeping angel.glb" id="1_fgtlr"]
+[ext_resource type="Script" uid="uid://dfn451vcw3l70" path="res://scripts/angel.gd" id="1_mtvsi"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pyy8x"]
+radius = 0.48779297
+height = 2.4592285
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vwcdd"]
+size = Vector3(2.6592693, 2.9759521, 1.6728516)
+
+[node name="CharacterBody3D" type="CharacterBody3D" unique_id=179857751]
+script = ExtResource("1_mtvsi")
+
+[node name="weeping angel" parent="." unique_id=1689740532 instance=ExtResource("1_fgtlr")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1688757791]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4437215, -0.042197704)
+shape = SubResource("CapsuleShape3D_pyy8x")
+
+[node name="Area3D" type="Area3D" parent="." unique_id=1842329878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Area3D" unique_id=1576404071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8952608, 1.6818254, -0.31591797)
+shape = SubResource("BoxShape3D_vwcdd")
+
+[node name="VisibleOnScreenNotifier3D" type="VisibleOnScreenNotifier3D" parent="." unique_id=1059161656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6128736, 0)
+aabb = AABB(-1.867439, -2.685871, -1.4267678, 3.734878, 4.433267, 2.8535357)
