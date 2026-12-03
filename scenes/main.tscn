@@ -3,6 +3,8 @@
 [ext_resource type="MeshLibrary" uid="uid://c8hwca42htdxy" path="res://Maze_Library.tres" id="1_sugp2"]
 [ext_resource type="Script" uid="uid://b7yu71iurouyd" path="res://scripts/map/map_generation_v2.gd" id="2_sugp2"]
 [ext_resource type="PackedScene" uid="uid://dkwatx0ruyqiw" path="res://scenes/player.tscn" id="3_tbgi4"]
+[ext_resource type="Script" path="res://scripts/atmosphere.gd" id="4_atmo"]
+[ext_resource type="Resource" path="res://resources/atmosphere_settings.tres" id="5_atmo"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tipki"]
 
@@ -28,6 +30,8 @@ visible = false
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=219054538]
 environment = SubResource("Environment_sugp2")
+script = ExtResource("4_atmo")
+settings = ExtResource("5_atmo")
 
 [node name="Player" parent="." unique_id=1924436231 instance=ExtResource("3_tbgi4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, 6)

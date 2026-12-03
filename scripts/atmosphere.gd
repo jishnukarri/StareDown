@@ -1,0 +1,38 @@
+extends WorldEnvironment
+
+@export var settings: AtmosphereSettings
+
+func _ready() -> void:
+	if settings == null:
+		settings = AtmosphereSettings.new()
+	if environment == null:
+		environment = Environment.new()
+	var e := environment
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color.BLACK
+
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = settings.ambient_color
+	e.ambient_light_energy = settings.ambient_energy
+
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX
+	e.tonemap_exposure = settings.exposure
+
+	e.glow_enabled = true
+	e.glow_intensity = settings.glow_intensity
+	e.glow_bloom = settings.glow_bloom
+	e.glow_hdr_threshold = settings.glow_hdr_threshold
+
+	# Depth fog works on every renderer (including the web build).
+	e.fog_enabled = true
+	e.fog_light_color = settings.fog_color
+	e.fog_density = settings.depth_fog_density
+	e.fog_sky_affect = 0.0
+
+	# Volumetric fog only exists on Forward+; elsewhere the flag is ignored.
+	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
+	e.volumetric_fog_enabled = settings.use_volumetric_fog and forward_plus
+	e.volumetric_fog_albedo = settings.fog_color
+	e.volumetric_fog_density = settings.volumetric_density
+	e.volumetric_fog_length = settings.volumetric_length
+	e.volumetric_fog_emission = Color.BLACK

@@ -7,6 +7,8 @@ const IVY := preload("res://scenes/props/ivy.tscn")
 const SKULL := preload("res://scenes/props/skull.tscn")
 const DIARY := preload("res://scenes/diary_pickup.tscn")
 const EXIT := preload("res://scenes/exit.tscn")
+const DRIP := preload("res://scripts/audio/drip_emitter.gd")
+const DRIP_COUNT := 12
 
 const HALF := 3.0 # half of a 6 m square
 const HALL_HALF := 1.8 # measured: hall wall faces sit at +-1.8 m (the jambs in map_gen_v2 use 1.5 for collision)
@@ -49,6 +51,7 @@ func place(maze: GridMap, parent: Node3D, seed_value: int) -> void:
 	_place_pages(dead_ends)
 	_place_cobwebs(dead_ends + others)
 	_place_ivy(dead_ends + others)
+	_place_drips(dead_ends + others)
 	print("Props seed ", seed_value, " dead ends: ", dead_ends.size())
 
 
@@ -106,6 +109,15 @@ func _place_cobwebs(cells: Array[Vector2i]) -> void:
 		var p: Vector3 = _center(sq) + corner * (HALF - 0.15)
 		p.y = 4.7
 		_add(COBWEB, p, _yaw(-corner))
+
+
+func _place_drips(cells: Array[Vector2i]) -> void:
+	var pool := cells.duplicate()
+	_shuffle(pool)
+	for i in mini(DRIP_COUNT, pool.size()):
+		var e: AudioStreamPlayer3D = DRIP.new()
+		e.position = _center(pool[i]) + Vector3(0, 3.5, 0)
+		_parent.add_child(e)
 
 
 func _place_ivy(cells: Array[Vector2i]) -> void:

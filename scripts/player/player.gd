@@ -13,6 +13,7 @@ extends CharacterBody3D
 @export var max_battery: float = 100.0
 @export var battery_drain: float = 1.2
 @export var low_battery: float = 0.2
+@export var sputter_seconds: float = 1.5  # final seconds of battery spent sputtering
 
 @export var footstep_sounds: Array[AudioStream] = [
 	preload("res://assets/sound_effects/Footsteps_1.wav"),
@@ -55,6 +56,9 @@ var pulse_timer: float = 0.0
 var vignette_rect: TextureRect
 var battery: float = 100.0
 var _base_light_energy: float = 1.0
+var torch_flicker: LightFlicker
+var _sputter_sound_played := false
+var _low_sputter_timer := 3.0
 
 
 
@@ -77,6 +81,11 @@ func _ready() -> void:
 	battery = max_battery
 	if spotlight:
 		_base_light_energy = spotlight.light_energy
+		spotlight.shadow_enabled = true  # the torch is the only shadow-casting light
+		torch_flicker = LightFlicker.new()
+		spotlight.add_child(torch_flicker)  # drives light_energy only; flashlight_on is untouched
+	footstep_player.bus = &"SFX"
+	flashlight_sound_effect.bus = &"SFX"
 		
 func _build_hud() -> void:
 	var canvas := CanvasLayer.new()
@@ -219,6 +228,10 @@ func _play_next_footstep() -> void:
 		_step_index = (_step_index + 1) % footstep_sounds.size()
 
 	footstep_player.stream = footstep_sounds[_step_index]
+	if Audio.near_group(global_position, &"rubble", 2.5):
+		var rubble := Audio.pick("step_rubble")  # null if no rubble files yet -> stone sound
+		if rubble:
+			footstep_player.stream = rubble
 	# Slight pitch variation makes even 4 sounds feel much more natural
 	footstep_player.pitch_scale = randf_range(0.95, 1.05)
 	footstep_player.play()
@@ -327,15 +340,24 @@ func _update_battery(delta: float) -> void:
 			_toggle_flashlight()  # dies
 
 	var charge := battery / max_battery
-	if spotlight and flashlight_on:
-		var energy := _base_light_energy
-		if charge < low_battery:
-			# Dimmer the lower it gets, and flickers more often.
-			var low := charge / low_battery
-			energy *= lerpf(0.35, 1.0, low)
-			if randf() < lerpf(0.25, 0.02, low):
-				energy *= randf_range(0.0, 0.5)
-		spotlight.light_energy = energy
+	if torch_flicker and flashlight_on:
+		# 0 = healthy, 1 = empty. Only changes brightness; statue logic reads flashlight_on.
+		torch_flicker.stress = 1.0 - clampf(charge / low_battery, 0.0, 1.0)
+		var dying := battery <= battery_drain * sputter_seconds
+		torch_flicker.sputter = dying
+		if dying and not _sputter_sound_played:
+			_sputter_sound_played = true
+			Audio.play_at("torch_sputter", camera.global_position, -6.0)
+		elif torch_flicker.stress > 0.0:
+			_low_sputter_timer -= delta
+			if _low_sputter_timer <= 0.0:
+				_low_sputter_timer = randf_range(3.0, 7.0)
+				Audio.play_at("torch_sputter", camera.global_position, -18.0)
+		if not dying:
+			_sputter_sound_played = false
+	elif torch_flicker:
+		torch_flicker.stress = 0.0
+		torch_flicker.sputter = false
 
 	if battery_bar:
 		battery_bar.value = battery

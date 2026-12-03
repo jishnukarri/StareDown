@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 [autoload]
 
 Globals="*uid://bi8senpy3rm0m"
+Audio="*res://scripts/audio/audio_manager.gd"
 
 [display]
 

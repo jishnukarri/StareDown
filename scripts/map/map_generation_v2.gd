@@ -70,6 +70,11 @@ func _ready() -> void:
 	if player:
 		player.global_position = get_spawn_world_position()
 		
+func play_caught_sequence() -> void:
+	print("Caught! Restarting.")
+	get_tree().reload_current_scene()
+
+
 func regenerate() -> void:
 	noise_object.seed = randi()
 	generate_map()

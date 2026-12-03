@@ -7,6 +7,7 @@ extends CharacterBody3D
 @export var ping_max: float = 30.0
 @export var torch_on_limit: float = 30.0
 @export var min_explore_distance: int = 8
+@export var sting_distance: float = 6.0  # sting if it got this much closer since last seen
 
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 
@@ -17,6 +18,9 @@ var _hunting := false
 var _caught := false
 var _ping_timer: float = 0.0
 var _torch_on_time: float = 0.0
+var _grind: AudioStreamPlayer3D
+var _was_lit := false
+var _seen_dist := -1.0
 
 @onready var touch_area: Area3D = $Area3D
 
@@ -27,6 +31,13 @@ func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("player")
 	touch_area.body_entered.connect(_on_body_entered)
 	_ping_timer = randf_range(ping_min, ping_max)
+	_grind = AudioStreamPlayer3D.new()
+	_grind.name = "Grind"
+	_grind.bus = &"SFX"
+	_grind.unit_size = 6.0
+	_grind.max_distance = 35.0
+	_grind.stream = Audio.pick("statue_grind")
+	add_child(_grind)
 
 
 func _physics_process(delta: float) -> void:
@@ -40,7 +51,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y += get_gravity().y * delta
 
-	if is_lit():
+	var lit := is_lit()
+	if lit:
 		velocity.x = 0.0
 		velocity.z = 0.0
 	else:
@@ -48,7 +60,23 @@ func _physics_process(delta: float) -> void:
 		_face_player()
 
 	move_and_slide()
+	_update_audio(lit)
 
+
+## Grind only while actually moving; sting if it crept closer while unseen.
+func _update_audio(lit: bool) -> void:
+	var moving := not lit and Vector2(velocity.x, velocity.z).length() > 0.1
+	if _grind.stream:
+		if moving and not _grind.playing:
+			_grind.play()
+		elif not moving and _grind.playing:
+			_grind.stop()
+	if lit:
+		var d := global_position.distance_to(_player.global_position)
+		if not _was_lit and _seen_dist >= 0.0 and _seen_dist - d > sting_distance:
+			Audio.play_sting()  # has its own cooldown
+		_seen_dist = d
+	_was_lit = lit
 
 
 func _update_ping(delta: float) -> void:

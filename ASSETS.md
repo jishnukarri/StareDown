@@ -10,4 +10,10 @@ Cob webs = "Cobwebs" (https://skfb.ly/ouu9C) by DJMaesen is licensed under Creat
 
 moss = "low poly Ivy" (https://skfb.ly/ovOCP) by spicybamer is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 
-skull
+skull - "Realistic Human Skull Low Poly Game Ready" (https://skfb.ly/pFKZT) by 3Dima is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+
+wind_drone - cavernscape.wav by blaukreuz -- https://freesound.org/s/79707/ -- License: Creative Commons 0
+
+Dramatic Hit by qubodup -- https://freesound.org/s/222517/ -- License: Creative Commons 0
+
+Lights Flicker On.wav by mmaruska -- https://freesound.org/s/232447/ -- License: Creative Commons 0
