@@ -9,6 +9,8 @@ extends GridMap
 @export_range(0.0, 1.0) var battery_chance: float = 0.5
 @export var item_height: float = 0.5
 @export var battery_zone_size: int = 8
+@export var min_angels: int = 3
+@export var max_angels: int = 5
 @export var diary_scene: PackedScene = preload("res://scenes/diary_pickup.tscn")
 
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
@@ -76,7 +78,11 @@ func _ready() -> void:
 func play_caught_sequence() -> void:
 	print("Caught!")
 	var screen := get_tree().get_first_node_in_group("death_screen")
-	var angel := get_tree().get_first_node_in_group("angel") as Node3D
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var angel: Node3D = null
+	for a in get_tree().get_nodes_in_group("angel"):
+		if angel == null or (player and (a as Node3D).global_position.distance_to(player.global_position) < angel.global_position.distance_to(player.global_position)):
+			angel = a as Node3D
 	if screen and angel:
 		screen.play(angel)
 	else:
@@ -499,12 +505,15 @@ func spawn_angel() -> void:
 	if far.is_empty():
 		return
 
-	var angel: Node3D = angel_scene.instantiate()
-	var sq: Vector2i = far.pick_random()
-	angel.position = map_to_local(square_to_cell(sq.x, sq.y)) + Vector3.UP * 3.0
-	angel.add_to_group("angel")
-	_generated.add_child(angel)
-	print("Angel spawned at square ", sq, "  world pos ", angel.global_position)
+	var count := mini(min_angels + Globals.loop - 1, max_angels)
+	far.shuffle()
+	for i in mini(count, far.size()):
+		var angel: Node3D = angel_scene.instantiate()
+		var sq: Vector2i = far[i]
+		angel.position = map_to_local(square_to_cell(sq.x, sq.y)) + Vector3.UP * 3.0
+		angel.add_to_group("angel")
+		_generated.add_child(angel)
+	print("Angels spawned: ", mini(count, far.size()), " (loop ", Globals.loop, ")")
 
 func _distance_map(start: Vector2i) -> PackedInt32Array:
 	var dist := PackedInt32Array()

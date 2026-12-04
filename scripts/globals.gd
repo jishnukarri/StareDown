@@ -19,11 +19,13 @@ signal pages_changed
 signal page_collected(number: int)  
 const PAGES_TOTAL := 5
 var pages_found := 0
+var loop := 1
 var dying := false
 
 
 func reset_progress() -> void:
 	pages_found = 0
+	loop = 1
 	pages_changed.emit()
 
 

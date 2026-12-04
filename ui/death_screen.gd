@@ -1,8 +1,4 @@
 extends CanvasLayer
-## Death sequence: freeze, turn to the angel, shake, torch dies, flash, fade to black,
-## lines that explain what happened, then wait for the player before restarting.
-## The lines live in data/death_lines.tres (a DiaryEntries resource: just an ordered list of text).
-
 @export var lines: DiaryEntries
 @export var fade_in := 0.7
 @export var hold := 2.2
@@ -125,4 +121,5 @@ func _input(event: InputEvent) -> void:
 func _finish() -> void:
 	_can_continue = false
 	Globals.dying = false
+	Globals.loop += 8
 	get_tree().reload_current_scene()

@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://ui/diary_reader.tscn" id="7_reader"]
 [ext_resource type="PackedScene" path="res://ui/heartbeat_overlay.tscn" id="8_heart"]
 [ext_resource type="PackedScene" path="res://ui/death_screen.tscn" id="9_death"]
+[ext_resource type="PackedScene" path="res://ui/blink_overlay.tscn" id="11_blink"]
 [ext_resource type="Script" path="res://scripts/quality/pickup_light_manager.gd" id="10_lights"]
 [ext_resource type="Resource" path="res://resources/atmosphere_settings.tres" id="5_atmo"]
 
@@ -51,3 +52,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, 6)
 
 [node name="PickupLights" type="Node" parent="."]
 script = ExtResource("10_lights")
+
+[node name="BlinkOverlay" parent="." instance=ExtResource("11_blink")]

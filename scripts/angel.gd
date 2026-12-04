@@ -1,14 +1,23 @@
 extends CharacterBody3D
 
 
-@export var move_speed: float = 3.5
+@export var move_speed: float = 5.0
 @export var light_range_bonus: float = 0.0
-@export var ping_min: float = 20.0
-@export var ping_max: float = 30.0
-@export var torch_on_limit: float = 30.0
-@export var min_explore_distance: int = 8
+@export var ping_min: float = 10.0
+@export var ping_max: float = 18.0
+@export var torch_on_limit: float = 12.0
+@export var min_explore_distance: int = 5
 @export var notice_distance: float = 14.0
 @export var repath_interval: float = 1.0
+@export_group("Catch-up speed")
+@export var catchup_distance: float = 20.0
+@export var catchup_multiplier: float = 1.8 
+@export_group("Sprint alert")
+@export var sprint_alert_squares: int = 15
+@export_group("Hard mode (off by default)")
+@export var limit_light_through_walls := false
+@export var through_wall_range: float = 10.0
+@export_group("")
 @export var sting_distance: float = 6.0  # sting if it got this much closer since last seen
 
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
@@ -83,16 +92,18 @@ func _update_audio(lit: bool) -> void:
 	_was_lit = lit
 
 func _update_notice(delta: float) -> void:
-	var loud: bool = _player.flashlight_on or _player.sprinting
 	var close := global_position.distance_to(_player.global_position) <= notice_distance
-	if not (loud and close):
+	var torch_alert: bool = _player.flashlight_on and close
+	if not (torch_alert or _player.sprinting):
 		return
 	_repath_timer -= delta
 	if _repath_timer > 0.0:
 		return
 	_repath_timer = repath_interval
 	var path := _find_path(_current_square(), _maze.world_to_square(_player.global_position))
-	if not path.is_empty():
+	if path.is_empty():
+		return
+	if torch_alert or path.size() < sprint_alert_squares:
 		_path = path
 		_hunting = true
 
@@ -133,7 +144,10 @@ func _follow_path() -> void:
 	if to_goal.length() < 0.2:
 		_path.pop_front()
 		return
-	var walk := to_goal.normalized() * move_speed
+	var speed := move_speed
+	if global_position.distance_to(_player.global_position) > catchup_distance:
+		speed *= catchup_multiplier  # far away: close the gap quickly
+	var walk := to_goal.normalized() * speed
 	velocity.x = walk.x
 	velocity.z = walk.z
 
@@ -200,7 +214,29 @@ func is_lit() -> bool:
 		return false
 	var beam_dir := -light.global_transform.basis.z
 	var angle := rad_to_deg(beam_dir.angle_to(to_me.normalized()))
-	return angle <= light.spot_angle
+	if angle > light.spot_angle:
+		return false
+	if limit_light_through_walls and to_me.length() > through_wall_range:
+		return _has_line_of_sight(light.global_position, global_position + Vector3.UP)
+	return true
+
+
+func _has_line_of_sight(from: Vector3, to: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.exclude = [get_rid(), _player.get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func free_step(distance: float) -> void:
+	if _caught or not _player:
+		return
+	var path := _find_path(_current_square(), _maze.world_to_square(_player.global_position))
+	var target := _player.global_position
+	if not path.is_empty():
+		target = _maze.to_global(_maze.map_to_local(_maze.square_to_cell(path[0].x, path[0].y)))
+	var dir := (target - global_position) * Vector3(1, 0, 1)
+	if dir.length() > 0.01:
+		move_and_collide(dir.normalized() * distance)
 
 
 func _on_body_entered(body: Node) -> void:
