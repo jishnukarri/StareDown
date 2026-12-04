@@ -34,3 +34,15 @@ static func joy_label(action: StringName, device: int = 0) -> String:
 		if e is InputEventJoypadButton:
 			return names.get(e.button_index, "Button %d" % e.button_index)
 	return ""
+
+
+static func key_label(action: StringName) -> String:
+	for e in InputMap.action_get_events(action):
+		if e is InputEventKey:
+			var code: int = e.physical_keycode
+			if code != 0:
+				code = DisplayServer.keyboard_get_keycode_from_physical(code)
+			else:
+				code = e.keycode
+			return OS.get_keycode_string(code)
+	return ""

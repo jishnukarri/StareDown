@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://cvtaj7o7li6pk" path="res://scripts/player/minimap.gd" id="1_mlvnn"]
 [ext_resource type="Script" uid="uid://bpyxwjj8nnmp8" path="res://scripts/player/full_map.gd" id="2_iraov"]
 [ext_resource type="PackedScene" path="res://ui/interact_prompt.tscn" id="9_prompt"]
+[ext_resource type="Theme" path="res://ui/theme.tres" id="10_theme"]
+[ext_resource type="Script" path="res://ui/pages_label.gd" id="11_pages"]
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_iraov"]
 load_path = "res://.godot/imported/Flashlight_small_range_sprite_sheet.png-d1d6bb2cff6e9a9f7198c6206444d3e2.ctex"
@@ -80,3 +82,21 @@ texture = SubResource("AtlasTexture_pyy8x")
 expand_mode = 1
 
 [node name="InteractPrompt" parent="." instance=ExtResource("9_prompt")]
+
+[node name="PagesLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = 56.0
+grow_horizontal = 0
+theme = ExtResource("10_theme")
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 28
+text = "Pages 0/5"
+horizontal_alignment = 2
+script = ExtResource("11_pages")

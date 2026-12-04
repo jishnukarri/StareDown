@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" uid="uid://dkwatx0ruyqiw" path="res://scenes/player.tscn" id="3_tbgi4"]
 [ext_resource type="Script" path="res://scripts/atmosphere.gd" id="4_atmo"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="6_pause"]
+[ext_resource type="PackedScene" path="res://ui/diary_reader.tscn" id="7_reader"]
+[ext_resource type="PackedScene" path="res://ui/heartbeat_overlay.tscn" id="8_heart"]
+[ext_resource type="PackedScene" path="res://ui/death_screen.tscn" id="9_death"]
 [ext_resource type="Resource" path="res://resources/atmosphere_settings.tres" id="5_atmo"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tipki"]
@@ -38,3 +41,9 @@ settings = ExtResource("5_atmo")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, 6)
 
 [node name="PauseMenu" parent="." instance=ExtResource("6_pause")]
+
+[node name="DiaryReader" parent="." instance=ExtResource("7_reader")]
+
+[node name="HeartbeatOverlay" parent="." instance=ExtResource("8_heart")]
+
+[node name="DeathScreen" parent="." instance=ExtResource("9_death")]

@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="DiaryEntries" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/diary_entries.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+entries = Array[String](["You looked away.", "It never moved while you watched. It moved the moment you stopped.", "The stone remembers where you stood.", "Your light went out. Your footsteps gave you away.", "The maze folds shut and opens somewhere new. What you found, you keep."])

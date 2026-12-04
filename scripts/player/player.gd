@@ -22,6 +22,8 @@ extends CharacterBody3D
 	preload("res://assets/sound_effects/Footsteps_4.wav")
 ]
 @export var flashlight_tick_sound: AudioStream = preload("res://assets/sound_effects/flashlight_click.wav")
+@export var walk_step_db: float = -10.0
+@export var sprint_step_db: float = 10.0
 @export var walk_step_interval: float = 0.5
 @export var sprint_step_interval: float = 0.32
 @export var random_step_sound: bool = false
@@ -48,6 +50,7 @@ var base_spotlight_rot: Vector3 = Vector3.ZERO
 var bob_timer: float = 0.0
 var mouse_sway: Vector2 = Vector2.ZERO
 var flashlight_on: bool = true
+var sprinting: bool = false  # read by statues: running makes noise
 
 var stamina: float = 100.0
 var regen_timer: float = 0.0
@@ -212,10 +215,10 @@ func _update_footsteps(delta: float, is_moving: bool, is_sprinting: bool) -> voi
 
 	_step_timer -= delta
 	if _step_timer <= 0.0:
-		_play_next_footstep()
+		_play_next_footstep(is_sprinting)
 		_step_timer = sprint_step_interval if is_sprinting else walk_step_interval
 
-func _play_next_footstep() -> void:
+func _play_next_footstep(is_sprinting: bool = false) -> void:
 	if random_step_sound:
 		# Pick a random index that isn't the exact same sound as last time
 		var next_index := randi() % footstep_sounds.size()
@@ -227,6 +230,7 @@ func _play_next_footstep() -> void:
 		_step_index = (_step_index + 1) % footstep_sounds.size()
 
 	footstep_player.stream = footstep_sounds[_step_index]
+	footstep_player.volume_db = sprint_step_db if is_sprinting else walk_step_db
 	if Audio.near_group(global_position, &"rubble", 2.5):
 		var rubble := Audio.pick("step_rubble")  # null if no rubble files yet -> stone sound
 		if rubble:
@@ -248,6 +252,7 @@ func _physics_process(delta: float) -> void:
 
 	var wants_sprint := Input.is_action_pressed("sprint") and is_moving
 	var is_sprinting := wants_sprint and stamina > 0.0 and not is_exhausted
+	sprinting = is_sprinting
 	
 	_update_stamina(delta, is_sprinting)
 	_update_battery(delta)

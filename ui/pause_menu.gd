@@ -18,6 +18,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Globals.dying:
+		return
 	if event.is_action_pressed("pause"):  # Esc or controller Start
 		toggle()
 		get_viewport().set_input_as_handled()

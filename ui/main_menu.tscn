@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://rsx5c5k80eqf"]
 
 [ext_resource type="Theme" path="res://ui/theme.tres" id="1"]
-[ext_resource type="Script" path="res://ui/main_menu.gd" id="2"]
+[ext_resource type="Script" uid="uid://cdcvkqf7jo73m" path="res://ui/main_menu.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://cmpbbsk818a15" path="res://assets/ui/stare_down_cover.png" id="3"]
 [ext_resource type="PackedScene" path="res://ui/interact_prompt.tscn" id="4"]
-[ext_resource type="Texture2D" path="res://assets/ui/stare_down_cover.png" id="3"]
 
 [sub_resource type="AtlasTexture" id="Cover_crop"]
 atlas = ExtResource("3")
 region = Rect2(0, 52, 347, 397)
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=2025596548]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,7 +19,7 @@ grow_vertical = 2
 theme = ExtResource("1")
 script = ExtResource("2")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1764798617]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -29,7 +29,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.015, 0.015, 0.02, 1)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=1542475065]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -37,47 +37,47 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Row" type="HBoxContainer" parent="Center"]
+[node name="Row" type="HBoxContainer" parent="Center" unique_id=1489855234]
 layout_mode = 2
 theme_override_constants/separation = 70
 
-[node name="Art" type="TextureRect" parent="Center/Row"]
+[node name="Art" type="TextureRect" parent="Center/Row" unique_id=635762792]
+modulate = Color(0.85, 0.85, 0.85, 1)
 custom_minimum_size = Vector2(360, 410)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-modulate = Color(0.85, 0.85, 0.85, 1)
 texture = SubResource("Cover_crop")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Menu" type="VBoxContainer" parent="Center/Row"]
-size_flags_vertical = 4
+[node name="Menu" type="VBoxContainer" parent="Center/Row" unique_id=15767334]
 custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
+size_flags_vertical = 4
 theme_override_constants/separation = 20
 
-[node name="Title" type="Label" parent="Center/Row/Menu"]
+[node name="Title" type="Label" parent="Center/Row/Menu" unique_id=1419074876]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Stare Down"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="Center/Row/Menu"]
+[node name="Spacer" type="Control" parent="Center/Row/Menu" unique_id=692646159]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 
-[node name="PlayButton" type="Button" parent="Center/Row/Menu"]
+[node name="PlayButton" type="Button" parent="Center/Row/Menu" unique_id=2061431598]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Play"
 
-[node name="QuitButton" type="Button" parent="Center/Row/Menu"]
+[node name="QuitButton" type="Button" parent="Center/Row/Menu" unique_id=1748934011]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Quit"
 
-[node name="ControllerHint" parent="." instance=ExtResource("4")]
+[node name="ControllerHint" parent="." unique_id=1665526385 instance=ExtResource("4")]
 unique_name_in_owner = true
 layout_mode = 1
 offset_left = 28.0

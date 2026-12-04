@@ -37,5 +37,6 @@ func _process(delta: float) -> void:
 func interact(player: Node) -> void:
 	if player.has_method("add_battery"):
 		player.add_battery(amount)
+		Messages.show_message("Battery collected")
 		Audio.play_at("pickup_battery", global_position, -6.0)
 		queue_free()

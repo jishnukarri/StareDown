@@ -17,6 +17,7 @@ func _ready() -> void:
 
 
 func _on_play_pressed() -> void:
+	Globals.reset_progress()
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 

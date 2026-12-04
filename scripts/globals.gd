@@ -14,6 +14,24 @@ var map_data: PackedByteArray = []
 var map_ready := false
 
 signal input_device_changed
+
+signal pages_changed
+signal page_collected(number: int)  
+const PAGES_TOTAL := 5
+var pages_found := 0
+var dying := false
+
+
+func reset_progress() -> void:
+	pages_found = 0
+	pages_changed.emit()
+
+
+func collect_page() -> void:
+	pages_found = mini(pages_found + 1, PAGES_TOTAL)
+	pages_changed.emit()
+	page_collected.emit(pages_found)
+
 var using_controller := false
 
 

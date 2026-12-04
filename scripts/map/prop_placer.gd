@@ -5,11 +5,11 @@ const PAGE := preload("res://scenes/props/torn_page.tscn")
 const COBWEB := preload("res://scenes/props/cobweb.tscn")
 const IVY := preload("res://scenes/props/ivy.tscn")
 const SKULL := preload("res://scenes/props/skull.tscn")
-const DIARY := preload("res://scenes/diary_pickup.tscn")
 const EXIT := preload("res://scenes/exit.tscn")
 const DRIP := preload("res://scripts/audio/drip_emitter.gd")
 const DRIP_COUNT := 12
 
+const FLOOR_Y := 1.0        # top of the floor mesh (measured)
 const HALF := 3.0 # half of a 6 m square
 const HALL_HALF := 1.8 # measured: hall wall faces sit at +-1.8 m (the jambs in map_gen_v2 use 1.5 for collision)
 const MAX_IVY := 70
@@ -30,7 +30,7 @@ func place(maze: GridMap, parent: Node3D, seed_value: int) -> void:
 	_compute_path(spawn, exit)
 	_reserved[spawn] = true
 	_reserved[exit] = true
-	for g in ["battery", "angel"]:
+	for g in ["battery", "angel", "diary"]:
 		for n in maze.get_tree().get_nodes_in_group(g):
 			_reserved[_maze.world_to_square((n as Node3D).global_position)] = true
 
@@ -47,7 +47,7 @@ func place(maze: GridMap, parent: Node3D, seed_value: int) -> void:
 				others.append(sq)
 
 	_place_exit(exit)
-	_place_remains_and_diaries(dead_ends)
+	_place_remains(dead_ends)
 	_place_pages(dead_ends)
 	_place_cobwebs(dead_ends + others)
 	_place_ivy(dead_ends + others)
@@ -69,7 +69,7 @@ func _place_exit(exit: Vector2i) -> void:
 	_parent.add_child(e)
 
 
-func _place_remains_and_diaries(dead_ends: Array[Vector2i]) -> void:
+func _place_remains(dead_ends: Array[Vector2i]) -> void:
 	var spots := dead_ends.duplicate()
 	_shuffle(spots)
 	var skulls := mini(_rng.randi_range(2, 3), spots.size())
@@ -81,13 +81,6 @@ func _place_remains_and_diaries(dead_ends: Array[Vector2i]) -> void:
 		var side_vec := Vector3(absf(d.z), 0, absf(d.x))
 		var p: Vector3 = _center(sq) + d * (HALF - 0.5) + side_vec * _rng.randf_range(-1.5, 1.5)
 		_add(SKULL, p, _rng.randf() * TAU)
-		# victim's diary lies a metre or so away
-		_add(DIARY, p - d * 1.2 + side_vec * 0.8, _rng.randf() * TAU)
-	# a few more diaries on other dead ends
-	var extra := mini(_rng.randi_range(1, 2), maxi(spots.size() - skulls, 0))
-	for i in extra:
-		var sq: Vector2i = spots[skulls + i]
-		_add(DIARY, _center(sq) + Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)), _rng.randf() * TAU)
 
 
 func _place_pages(dead_ends: Array[Vector2i]) -> void:
@@ -146,7 +139,7 @@ func _place_ivy(cells: Array[Vector2i]) -> void:
 		var side_vec := Vector3(absf(n.z), 0, absf(n.x))
 		var p: Vector3 = _center(sq)
 		p = _center(sq) + f + n * 0.01 + side_vec * _rng.randf_range(-0.8, 0.8)
-		p.y = _rng.randf_range(1.4, 2.4)
+		p.y = _rng.randf_range(2.2, 3.2)
 		_add(IVY, p, _yaw(n))
 		count += 1
 
@@ -162,7 +155,7 @@ func _add(scene: PackedScene, pos: Vector3, yaw: float) -> Node3D:
 
 func _center(sq: Vector2i) -> Vector3:
 	var p: Vector3 = _maze.map_to_local(_maze.square_to_cell(sq.x, sq.y))
-	p.y = 0.0
+	p.y = FLOOR_Y
 	return p
 
 

@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="DiaryEntries" format=3 uid="uid://ctht1qqg6c6w4"]
+
+[ext_resource type="Script" uid="uid://bbk2ychgxqakk" path="res://scripts/data/diary_entries.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+entries = Array[String](["The walls of the maze stretch for miles. The echoes from the floors are driving me insane. I don't know how I got here, but all I can do is explore.", "I encountered some 'thing' today. Some abomination. I'm not alone in here. They're coming for me. They know I'm here. I can hear their laughter, it's approaching.", "I tried shining my flashlight at one of them. They can't move while the light is on them. Even through stone. It's like they feel it. 5 pages are needed. 5 pages will set me free. But they aren't all what they seem. Keep moving...", "I feel like I've been going in circles for ages now. It's been so long that the moss from the stones doesn't taste so bad anymore. In some of the dead ends there have been small green batteries. I don't know who left them there. The handwriting on the wrappers looks like mine.", "I don't think I'll be able to make it out. The gate at the end of the maze won't open for me. This is as far as I go. If you're reading this and have fallen into this hell, remember this. Never stop moving – but do so quietly. Or you might face the same fate as me."])

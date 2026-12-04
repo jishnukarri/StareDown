@@ -7,6 +7,8 @@ extends CharacterBody3D
 @export var ping_max: float = 30.0
 @export var torch_on_limit: float = 30.0
 @export var min_explore_distance: int = 8
+@export var notice_distance: float = 14.0
+@export var repath_interval: float = 1.0
 @export var sting_distance: float = 6.0  # sting if it got this much closer since last seen
 
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
@@ -19,6 +21,7 @@ var _caught := false
 var _ping_timer: float = 0.0
 var _torch_on_time: float = 0.0
 var _grind: AudioStreamPlayer3D
+var _repath_timer := 0.0
 var _was_lit := false
 var _seen_dist := -1.0
 
@@ -45,6 +48,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_update_ping(delta)
+	_update_notice(delta)
 
 	if is_on_floor():
 		velocity.y = 0.0
@@ -77,6 +81,20 @@ func _update_audio(lit: bool) -> void:
 			Audio.play_sting()  # has its own cooldown
 		_seen_dist = d
 	_was_lit = lit
+
+func _update_notice(delta: float) -> void:
+	var loud: bool = _player.flashlight_on or _player.sprinting
+	var close := global_position.distance_to(_player.global_position) <= notice_distance
+	if not (loud and close):
+		return
+	_repath_timer -= delta
+	if _repath_timer > 0.0:
+		return
+	_repath_timer = repath_interval
+	var path := _find_path(_current_square(), _maze.world_to_square(_player.global_position))
+	if not path.is_empty():
+		_path = path
+		_hunting = true
 
 
 func _update_ping(delta: float) -> void:
@@ -187,4 +205,6 @@ func _on_body_entered(body: Node) -> void:
 	if _caught or not body.is_in_group("player"):
 		return
 	_caught = true
+	if _grind:
+		_grind.stop()
 	_maze.call_deferred("play_caught_sequence")

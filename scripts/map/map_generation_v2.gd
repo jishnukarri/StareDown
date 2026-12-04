@@ -9,8 +9,10 @@ extends GridMap
 @export_range(0.0, 1.0) var battery_chance: float = 0.5
 @export var item_height: float = 0.5
 @export var battery_zone_size: int = 8
+@export var diary_scene: PackedScene = preload("res://scenes/diary_pickup.tscn")
 
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+const FLOOR_Y := 1.0
 
 var noise_object: FastNoiseLite
 
@@ -66,13 +68,19 @@ func _ready() -> void:
 	print("Maze seed: ", noise_object.seed)
 	
 	generate_map()
+	Messages.show_message("Find the 5 pages. Find the gate. Keep the light on them.", 5.0)
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		player.global_position = get_spawn_world_position()
 		
 func play_caught_sequence() -> void:
-	print("Caught! Restarting.")
-	get_tree().reload_current_scene()
+	print("Caught!")
+	var screen := get_tree().get_first_node_in_group("death_screen")
+	var angel := get_tree().get_first_node_in_group("angel") as Node3D
+	if screen and angel:
+		screen.play(angel)
+	else:
+		get_tree().reload_current_scene()
 
 
 func regenerate() -> void:
@@ -91,6 +99,7 @@ func generate_map() -> void:
 	build_3d()
 	spawn_angel()
 	spawn_batteries()
+	spawn_diary_pages()
 	PropPlacer.new().place(self, _generated, noise_object.seed ^ 0x5EED)
 	Globals.map_ready = true
 	Globals._map_generated.emit()
@@ -547,3 +556,41 @@ func spawn_batteries() -> void:
 			_generated.add_child(b)
 			placed += 1
 	print("Batteries placed: ", placed)
+
+func spawn_diary_pages() -> void:
+	if diary_scene == null:
+		return
+	var remaining := Globals.PAGES_TOTAL - Globals.pages_found
+	if remaining <= 0:
+		return
+	var dist := _distance_map(_find_cell(Globals.CellType.SPAWN))
+	var max_dist := 0
+	for d in dist:
+		max_dist = maxi(max_dist, d)
+	if max_dist <= 0:
+		return
+
+	var taken := {}
+	for b in get_tree().get_nodes_in_group("battery"):
+		taken[world_to_square((b as Node3D).global_position)] = true
+
+	var placed := 0
+	for band in remaining:
+		var lo := 1 + max_dist * band / remaining
+		var hi := max_dist * (band + 1) / remaining
+		var options: Array[Vector2i] = []
+		for z in Globals.MAP_SIZE:
+			for x in Globals.MAP_SIZE:
+				var d := dist[idx(x, z)]
+				if d >= lo and d <= hi and get_cell(x, z) == Globals.CellType.CORRIDOR and not taken.has(Vector2i(x, z)):
+					options.append(Vector2i(x, z))
+		if options.is_empty():
+			continue 
+		var sq: Vector2i = options.pick_random()
+		taken[sq] = true
+		var page: Node3D = diary_scene.instantiate()
+		page.position = map_to_local(square_to_cell(sq.x, sq.y))
+		page.position.y = FLOOR_Y + item_height
+		_generated.add_child(page)
+		placed += 1
+	print("Diary pages placed: ", placed, " (found so far: ", Globals.pages_found, ")")
