@@ -1,0 +1,83 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Eater-Regular.ttf" id="1_font"]
+
+
+[sub_resource type="StyleBoxFlat" id="Btn_normal"]
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05, 0.05, 0.055, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.22, 0.2, 1)
+
+[sub_resource type="StyleBoxFlat" id="Btn_hover"]
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+bg_color = Color(0.11, 0.11, 0.105, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6, 0.58, 0.52, 1)
+
+[sub_resource type="StyleBoxFlat" id="Btn_pressed"]
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+bg_color = Color(0.2, 0.19, 0.17, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9, 0.88, 0.82, 1)
+
+[sub_resource type="StyleBoxFlat" id="Btn_focus"]
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+bg_color = Color(0.11, 0.11, 0.105, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.9, 0.84, 1)
+
+[sub_resource type="StyleBoxFlat" id="Panel_style"]
+content_margin_left = 40.0
+content_margin_top = 32.0
+content_margin_right = 40.0
+content_margin_bottom = 32.0
+bg_color = Color(0.03, 0.03, 0.035, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.22, 0.2, 1)
+
+[resource]
+default_font = ExtResource("1_font")
+default_font_size = 28
+Button/colors/font_color = Color(0.82, 0.8, 0.74, 1)
+Button/colors/font_hover_color = Color(0.95, 0.93, 0.87, 1)
+Button/colors/font_focus_color = Color(0.95, 0.93, 0.87, 1)
+Button/colors/font_pressed_color = Color(1, 1, 1, 1)
+Button/styles/normal = SubResource("Btn_normal")
+Button/styles/hover = SubResource("Btn_hover")
+Button/styles/pressed = SubResource("Btn_pressed")
+Button/styles/focus = SubResource("Btn_focus")
+Label/colors/font_color = Color(0.9, 0.88, 0.82, 1)
+PanelContainer/styles/panel = SubResource("Panel_style")
+TitleLabel/base_type = &"Label"
+TitleLabel/colors/font_color = Color(0.92, 0.9, 0.84, 1)
+TitleLabel/font_sizes/font_size = 88
+HeadingLabel/base_type = &"Label"
+HeadingLabel/font_sizes/font_size = 52

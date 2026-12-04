@@ -155,12 +155,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("ui_cancel"):
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		else:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed("flashlight"):
+	if event.is_action_pressed("flashlight"):
 		_toggle_flashlight()
 
 @export var controller_sensitivity: float = 2.5
@@ -170,9 +165,6 @@ func _input(event: InputEvent) -> void:
 		apply_look(event.relative * mouse_sensitivity, event.relative * 0.0012)
 
 func _process(delta: float) -> void:
-	# Keyboard/gamepad look is deliberately not gated on mouse capture: web
-	# builds can't capture the pointer until the first click, and movement
-	# keys aren't gated either.
 	var look_dir := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if look_dir != Vector2.ZERO:
 		var look_amount := look_dir * controller_sensitivity * delta

@@ -17,3 +17,5 @@ wind_drone - cavernscape.wav by blaukreuz -- https://freesound.org/s/79707/ -- L
 Dramatic Hit by qubodup -- https://freesound.org/s/222517/ -- License: Creative Commons 0
 
 Lights Flicker On.wav by mmaruska -- https://freesound.org/s/232447/ -- License: Creative Commons 0
+
+Font = "Eater" by Typomondo (https://fonts.google.com/specimen/Eater) is licensed under the SIL Open Font License 1.1 (license text in assets/fonts/Eater-OFL.txt).

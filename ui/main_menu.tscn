@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/theme.tres" id="1"]
+[ext_resource type="Script" path="res://ui/main_menu.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/stare_down_cover.png" id="3"]
+
+[sub_resource type="AtlasTexture" id="Cover_crop"]
+atlas = ExtResource("3")
+region = Rect2(0, 52, 347, 397)
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1")
+script = ExtResource("2")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.015, 0.015, 0.02, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Row" type="HBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 70
+
+[node name="Art" type="TextureRect" parent="Center/Row"]
+custom_minimum_size = Vector2(360, 410)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+modulate = Color(0.85, 0.85, 0.85, 1)
+texture = SubResource("Cover_crop")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Menu" type="VBoxContainer" parent="Center/Row"]
+size_flags_vertical = 4
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Center/Row/Menu"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Stare Down"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Center/Row/Menu"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+
+[node name="PlayButton" type="Button" parent="Center/Row/Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Play"
+
+[node name="QuitButton" type="Button" parent="Center/Row/Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Quit"
