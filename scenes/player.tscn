@@ -28,6 +28,7 @@ shape = SubResource("CapsuleShape3D_dqkch")
 [node name="Camera3D" type="Camera3D" parent="Player" unique_id=763586494]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 current = true
+far = 40.0
 
 [node name="flashlight" parent="Player/Camera3D" unique_id=771067859 instance=ExtResource("2_qhqgy")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.28, -0.3, -0.45)

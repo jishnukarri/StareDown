@@ -55,6 +55,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Resume"
 
+[node name="QualityButton" type="Button" parent="Root/Center/Panel/Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Quality: Low"
+
 [node name="MainMenuButton" type="Button" parent="Root/Center/Panel/Menu"]
 unique_name_in_owner = true
 layout_mode = 2

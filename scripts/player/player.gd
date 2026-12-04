@@ -16,12 +16,12 @@ extends CharacterBody3D
 @export var sputter_seconds: float = 1.5  # final seconds of battery spent sputtering
 
 @export var footstep_sounds: Array[AudioStream] = [
-	preload("res://assets/sound_effects/Footsteps_1.wav"),
-	preload("res://assets/sound_effects/Footsteps_2.wav"),
-	preload("res://assets/sound_effects/Footsteps_3.wav"),
-	preload("res://assets/sound_effects/Footsteps_4.wav")
+	preload("res://assets/audio/compressed/footstep_1.wav"),
+	preload("res://assets/audio/compressed/footstep_2.wav"),
+	preload("res://assets/audio/compressed/footstep_3.wav"),
+	preload("res://assets/audio/compressed/footstep_4.wav")
 ]
-@export var flashlight_tick_sound: AudioStream = preload("res://assets/sound_effects/flashlight_click.wav")
+@export var flashlight_tick_sound: AudioStream = preload("res://assets/audio/compressed/flashlight_click.wav")
 @export var walk_step_db: float = -10.0
 @export var sprint_step_db: float = 10.0
 @export var walk_step_interval: float = 0.5
@@ -87,9 +87,16 @@ func _ready() -> void:
 	battery = max_battery
 	if spotlight:
 		_base_light_energy = spotlight.light_energy
-		spotlight.shadow_enabled = true  # the torch is the only shadow-casting light
+		spotlight.shadow_enabled = Quality.preset().torch_shadows  # the torch is the only shadow-casting light
+		Quality.changed.connect(func() -> void: spotlight.shadow_enabled = Quality.preset().torch_shadows)
 		torch_flicker = LightFlicker.new()
 		spotlight.add_child(torch_flicker)  # drives light_energy only; flashlight_on is untouched
+	camera.far = Quality.preset().camera_far
+	Quality.changed.connect(func() -> void: camera.far = Quality.preset().camera_far)
+	if flashlight_mesh:
+		PerfUtil.optimize(flashlight_mesh)
+		for gi in flashlight_mesh.find_children("*", "GeometryInstance3D", true, false):
+			(gi as GeometryInstance3D).lod_bias = 0.1  # the 38k-triangle model drops to a coarser LOD quickly
 	footstep_player.bus = &"SFX"
 	flashlight_sound_effect.bus = &"SFX"
 		
@@ -256,7 +263,7 @@ func _physics_process(delta: float) -> void:
 	
 	_update_stamina(delta, is_sprinting)
 	_update_battery(delta)
-	_update_interaction()
+	_update_interaction(delta)
 	_update_exhaustion_visuals(delta)
 	_update_footsteps(delta,is_moving,is_sprinting)
 	var current_speed := sprint_speed if is_sprinting else walk_speed
@@ -275,7 +282,17 @@ func _physics_process(delta: float) -> void:
 	_update_flashlight_motion(delta, is_moving, is_sprinting)
 
 
-func _update_interaction() -> void:
+var _interact_timer := 0.0
+var _stamina_fill: StyleBoxFlat
+var _battery_fill: StyleBoxFlat
+var _battery_band := -1
+
+
+func _update_interaction(delta: float) -> void:
+	_interact_timer -= delta
+	if _interact_timer > 0.0:
+		return  # the nearest-interactable search only needs to run ~10 times a second
+	_interact_timer = 0.1
 	var forward := -camera.global_transform.basis.z
 	forward.y = 0.0
 	forward = forward.normalized()
@@ -334,9 +351,12 @@ func _update_stamina(delta: float, is_sprinting: bool) -> void:
 		stamina_bar.value = stamina
 		var target_alpha := 1.0 if stamina < max_stamina else 0.0
 		stamina_bar.modulate.a = lerpf(stamina_bar.modulate.a, target_alpha, delta * 8.0)
-		var fill := stamina_bar.get_theme_stylebox("fill") as StyleBoxFlat
-		if fill:
-			fill.bg_color = Color(0.65, 0.22, 0.22, 0.85) if is_exhausted else Color(0.75, 0.78, 0.80, 0.85)
+		if _stamina_fill == null:
+			_stamina_fill = stamina_bar.get_theme_stylebox("fill") as StyleBoxFlat
+		if _stamina_fill:
+			var want := Color(0.65, 0.22, 0.22, 0.85) if is_exhausted else Color(0.75, 0.78, 0.80, 0.85)
+			if _stamina_fill.bg_color != want:
+				_stamina_fill.bg_color = want
 
 func _update_exhaustion_visuals(delta: float) -> void:
 	# Starts narrowing FOV and darkening edges below 60% stamina, peaking at 0%
@@ -407,14 +427,12 @@ func _update_battery(delta: float) -> void:
 
 	if battery_bar:
 		battery_bar.value = battery
-		var fill := battery_bar.get_theme_stylebox("fill") as StyleBoxFlat
-		if fill:
-			if charge > 0.5:
-				fill.bg_color = Color(0.45, 0.85, 0.45, 0.9)   # green
-			elif charge > low_battery:
-				fill.bg_color = Color(0.95, 0.8, 0.3, 0.9)     # yellow
-			else:
-				fill.bg_color = Color(0.85, 0.25, 0.25, 0.9)   # red
+		if _battery_fill == null:
+			_battery_fill = battery_bar.get_theme_stylebox("fill") as StyleBoxFlat
+		var band := 0 if charge > 0.5 else (1 if charge > low_battery else 2)
+		if _battery_fill and band != _battery_band:
+			_battery_band = band
+			_battery_fill.bg_color = [Color(0.45, 0.85, 0.45, 0.9), Color(0.95, 0.8, 0.3, 0.9), Color(0.85, 0.25, 0.25, 0.9)][band]  # green / yellow / red
 		# Blink when low so the player notices
 		battery_bar.modulate.a = 1.0 if charge > low_battery else 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.01)
 

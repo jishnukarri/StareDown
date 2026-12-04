@@ -4,6 +4,7 @@ extends CanvasLayer
 const MAIN_MENU_SCENE := "res://ui/main_menu.tscn"
 
 @onready var resume_button: Button = %ResumeButton
+@onready var quality_button: Button = %QualityButton
 @onready var main_menu_button: Button = %MainMenuButton
 @onready var quit_button: Button = %QuitButton
 @onready var controller_hint: Node = %ControllerHint
@@ -12,6 +13,9 @@ const MAIN_MENU_SCENE := "res://ui/main_menu.tscn"
 func _ready() -> void:
 	hide()
 	resume_button.pressed.connect(close)
+	quality_button.pressed.connect(Quality.cycle)
+	Quality.changed.connect(_refresh_quality_text)
+	_refresh_quality_text()
 	main_menu_button.pressed.connect(_on_main_menu_pressed)
 	quit_button.pressed.connect(get_tree().quit)
 	Globals.input_device_changed.connect(_update_hint)
@@ -60,3 +64,7 @@ func _update_hint() -> void:
 		controller_hint.show_prompt(label, "select")
 	else:
 		controller_hint.hide_prompt()
+
+
+func _refresh_quality_text() -> void:
+	quality_button.text = "Quality: " + Quality.level_name()

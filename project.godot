@@ -23,6 +23,7 @@ buses/default_bus_layout="uid://c5y2yhj4b7q0q"
 Globals="*uid://bi8senpy3rm0m"
 Audio="*res://scripts/audio/audio_manager.gd"
 Messages="*res://ui/message_overlay.tscn"
+Quality="*res://scripts/quality/quality.gd"
 
 [display]
 
@@ -143,3 +144,10 @@ interact={
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.web="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+limits/opengl/max_lights_per_object=4
+lights_and_shadows/positional_shadow/atlas_size=1024
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)

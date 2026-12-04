@@ -7,6 +7,31 @@
 radius = 0.20410156
 height = 0.8887515
 
+[sub_resource type="Gradient" id="GlowGradB"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GlowTexB"]
+gradient = SubResource("GlowGradB")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="GlowMatB"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(0.25, 1, 0.4, 0.55)
+albedo_texture = SubResource("GlowTexB")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="GlowQuadB"]
+material = SubResource("GlowMatB")
+size = Vector2(0.9, 0.9)
+
 [node name="Area3D" type="Area3D" unique_id=1479060788]
 script = ExtResource("1_arwcg")
 
@@ -21,3 +46,9 @@ shape = SubResource("CapsuleShape3D_pyy8x")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7439494, 0)
 light_color = Color(0, 0.5019608, 0, 1)
 omni_range = 0.76803964
+visible = false
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.744, 0)
+cast_shadow = 0
+mesh = SubResource("GlowQuadB")

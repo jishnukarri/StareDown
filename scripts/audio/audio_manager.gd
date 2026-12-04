@@ -1,10 +1,11 @@
 extends Node
 
 const SOUNDS := {
-	"wind": "res://assets/audio/ambience/wind_drone.wav",
-	"drip": ["res://assets/audio/ambience/drip_1.wav"],
-	"torch_click": "res://assets/sound_effects/flashlight_click.wav",
-	"torch_sputter": "res://assets/audio/statue/sputter.wav",
+	"wind": "res://assets/audio/compressed/wind_drone.ogg",
+	"drip": ["res://assets/audio/compressed/drip.ogg"],
+	"statue_sting": "res://assets/audio/compressed/sting.ogg",
+	"torch_click": "res://assets/audio/compressed/flashlight_click.wav",
+	"torch_sputter": "res://assets/audio/compressed/sputter.ogg",
 }
 const LOOPS := ["wind", "statue_grind"]
 
@@ -13,6 +14,8 @@ const LOOPS := ["wind", "statue_grind"]
 var _cache := {}
 var _warned := {}
 var _last_sting := -999.0
+var _active_oneshots := 0
+const MAX_ONESHOTS := 6
 
 
 func _ready() -> void:
@@ -70,8 +73,9 @@ func pick(key: String) -> AudioStream:
 func play_at(key: String, pos: Vector3, db := 0.0, pitch_var := 0.05, bus := &"SFX") -> void:
 	var s := pick(key)
 	var root := get_tree().current_scene
-	if s == null or root == null:
+	if s == null or root == null or _active_oneshots >= MAX_ONESHOTS:
 		return
+	_active_oneshots += 1
 	var p := AudioStreamPlayer3D.new()
 	p.stream = s
 	p.bus = bus
@@ -79,7 +83,9 @@ func play_at(key: String, pos: Vector3, db := 0.0, pitch_var := 0.05, bus := &"S
 	p.pitch_scale = randf_range(1.0 - pitch_var, 1.0 + pitch_var)
 	root.add_child(p)
 	p.global_position = pos
-	p.finished.connect(p.queue_free)
+	p.finished.connect(func() -> void:
+		_active_oneshots -= 1
+		p.queue_free())
 	p.play()
 
 

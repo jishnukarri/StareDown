@@ -149,6 +149,7 @@ func _add(scene: PackedScene, pos: Vector3, yaw: float) -> Node3D:
 	var n: Node3D = scene.instantiate()
 	n.position = pos
 	n.rotation.y = yaw
+	PerfUtil.optimize(n, true)  # no shadow casting, hidden beyond the quality draw range
 	_parent.add_child(n)
 	return n
 

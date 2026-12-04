@@ -163,8 +163,10 @@ func _find_path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 		return result
 	var came_from := {from: from}
 	var queue: Array[Vector2i] = [from]
-	while not queue.is_empty():
-		var cell: Vector2i = queue.pop_front()
+	var head := 0  # read index instead of pop_front(), which shifts the whole array every step
+	while head < queue.size():
+		var cell: Vector2i = queue[head]
+		head += 1
 		if cell == to:
 			break
 		for dir in DIRS:

@@ -10,6 +10,7 @@ extends Control
 @export var player_color := Color(1.0, 0.15, 0.15)
 
 var _maze: GridMap
+var _redraw_timer := 0.0
 var _player: CharacterBody3D
 
 # Called when the node enters the scene tree for the first time.
@@ -25,7 +26,10 @@ func _process(delta: float) -> void:
 		_maze = get_tree().get_first_node_in_group("maze")
 	if not _player:
 		_player = get_tree().get_first_node_in_group("player")
-	queue_redraw()  # redraw every frame, because the player moves
+	_redraw_timer -= delta
+	if _redraw_timer <= 0.0:
+		_redraw_timer = 1.0 / 15.0  # 15 redraws a second is plenty for a small map
+		queue_redraw()
 
 func _draw() -> void:
 	if not Globals.map_ready or not _maze or not _player:

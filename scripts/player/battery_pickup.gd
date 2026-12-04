@@ -10,6 +10,7 @@ var _time := 0.0
 
 func _ready() -> void:
 	add_to_group("interactable")
+	PerfUtil.optimize(self, true)
 	for mi in find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
 		if m.mesh == null:

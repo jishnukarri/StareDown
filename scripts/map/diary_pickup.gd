@@ -14,6 +14,7 @@ var _base_y := 0.0
 func _ready() -> void:
 	add_to_group("diary")
 	_show_only_model_mesh()
+	PerfUtil.optimize(self, true)
 	add_to_group("interactable")
 	_base_y = position.y
 	for mi in find_children("*", "MeshInstance3D", true, false):
