@@ -6,8 +6,10 @@ var _time := 0.0
 
 @export var glow_energy: float = 0.6  # faint emission so batteries can be spotted in the dark
 
+@export var prompt_text: String = "pick up the battery"
+
 func _ready() -> void:
-	body_entered.connect(_on_body_entered)
+	add_to_group("interactable")
 	for mi in find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
 		if m.mesh == null:
@@ -32,8 +34,8 @@ func _process(delta: float) -> void:
 	position.y += sin(_time * 2.0) * 0.002
 
 
-func _on_body_entered(body: Node) -> void:
-	if body.has_method("add_battery"):
-		body.add_battery(amount)
+func interact(player: Node) -> void:
+	if player.has_method("add_battery"):
+		player.add_battery(amount)
 		Audio.play_at("pickup_battery", global_position, -6.0)
 		queue_free()

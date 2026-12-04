@@ -1,11 +1,13 @@
 extends Area3D
 signal reached
 
+@export var prompt_text: String = "open the door"
+
 func _ready() -> void:
 	add_to_group("exit")
-	body_entered.connect(_on_body_entered)
+	add_to_group("interactable")
 
-func _on_body_entered(body: Node) -> void:
-	if body is CharacterBody3D and body.has_method("add_battery"):
-		reached.emit()
-		print("Exit reached")
+
+func interact(_player: Node) -> void:
+	reached.emit()
+	print("Exit reached")

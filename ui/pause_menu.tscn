@@ -2,6 +2,7 @@
 
 [ext_resource type="Theme" path="res://ui/theme.tres" id="1"]
 [ext_resource type="Script" path="res://ui/pause_menu.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/interact_prompt.tscn" id="3"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -63,3 +64,11 @@ text = "Main Menu"
 unique_name_in_owner = true
 layout_mode = 2
 text = "Quit"
+
+[node name="ControllerHint" parent="Root" instance=ExtResource("3")]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = 28.0
+offset_top = -70.0
+offset_right = 400.0
+offset_bottom = -28.0

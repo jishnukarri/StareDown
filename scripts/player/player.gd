@@ -57,6 +57,9 @@ var vignette_rect: TextureRect
 var battery: float = 100.0
 var _base_light_energy: float = 1.0
 var torch_flicker: LightFlicker
+@export var interact_range: float = 1.8
+var current_interactable: Node3D
+@onready var interact_prompt: Node = find_child("InteractPrompt", true, false)
 var _sputter_sound_played := false
 var _low_sputter_timer := 3.0
 
@@ -155,7 +158,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("flashlight"):
+	if event.is_action_pressed("interact") and is_instance_valid(current_interactable):
+		current_interactable.interact(self)
+		current_interactable = null
+		_update_prompt()
+	elif event.is_action_pressed("flashlight"):
 		_toggle_flashlight()
 
 @export var controller_sensitivity: float = 2.5
@@ -244,6 +251,7 @@ func _physics_process(delta: float) -> void:
 	
 	_update_stamina(delta, is_sprinting)
 	_update_battery(delta)
+	_update_interaction()
 	_update_exhaustion_visuals(delta)
 	_update_footsteps(delta,is_moving,is_sprinting)
 	var current_speed := sprint_speed if is_sprinting else walk_speed
@@ -260,6 +268,47 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_update_flashlight_motion(delta, is_moving, is_sprinting)
+
+
+func _update_interaction() -> void:
+	var forward := -camera.global_transform.basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var best: Node3D = null
+	var best_dist := interact_range
+	for n in get_tree().get_nodes_in_group("interactable"):
+		var node := n as Node3D
+		if node == null or not node.has_method("interact"):
+			continue
+		var to := node.global_position - global_position
+		if absf(to.y) > 2.5:
+			continue
+		to.y = 0.0
+		var d := to.length()
+		if d > best_dist:
+			continue
+		if d > 0.8 and forward.dot(to / d) < 0.2:
+			continue  # behind you
+		best = node
+		best_dist = d
+	current_interactable = best
+	_update_prompt()
+
+
+func _update_prompt() -> void:
+	if interact_prompt == null:
+		return
+	var label := InputPrompts.joy_label("interact", _first_joypad())
+	if Globals.using_controller and is_instance_valid(current_interactable) and label != "":
+		var text = current_interactable.get("prompt_text")
+		interact_prompt.show_prompt(label, text if text else "interact")
+	else:
+		interact_prompt.hide_prompt()
+
+
+func _first_joypad() -> int:
+	var pads := Input.get_connected_joypads()
+	return pads[0] if not pads.is_empty() else 0
 
 
 func _update_stamina(delta: float, is_sprinting: bool) -> void:

@@ -6,6 +6,7 @@ const MAIN_MENU_SCENE := "res://ui/main_menu.tscn"
 @onready var resume_button: Button = %ResumeButton
 @onready var main_menu_button: Button = %MainMenuButton
 @onready var quit_button: Button = %QuitButton
+@onready var controller_hint: Node = %ControllerHint
 
 
 func _ready() -> void:
@@ -13,6 +14,7 @@ func _ready() -> void:
 	resume_button.pressed.connect(close)
 	main_menu_button.pressed.connect(_on_main_menu_pressed)
 	quit_button.pressed.connect(get_tree().quit)
+	Globals.input_device_changed.connect(_update_hint)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -32,6 +34,7 @@ func toggle() -> void:
 
 
 func open() -> void:
+	_update_hint()
 	show()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -47,3 +50,11 @@ func close() -> void:
 func _on_main_menu_pressed() -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+
+
+func _update_hint() -> void:
+	var label := InputPrompts.joy_label(&"ui_accept")
+	if Globals.using_controller and label != "":
+		controller_hint.show_prompt(label, "select")
+	else:
+		controller_hint.hide_prompt()

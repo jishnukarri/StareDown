@@ -1,13 +1,16 @@
 extends Area3D
+## Diary page. The player collects it with the interact button when in range.
 signal collected
+
+@export var prompt_text: String = "read the page"
 
 func _ready() -> void:
 	add_to_group("diary")
-	body_entered.connect(_on_body_entered)
+	add_to_group("interactable")
 
-func _on_body_entered(body: Node) -> void:
-	if body is CharacterBody3D and body.has_method("add_battery"):  # the player
-		collected.emit()
-		Audio.play_at("pickup_diary", global_position, -6.0)
-		print("Diary page collected")
-		queue_free()
+
+func interact(_player: Node) -> void:
+	collected.emit()
+	Audio.play_at("pickup_diary", global_position, -6.0)
+	print("Diary page collected")
+	queue_free()
