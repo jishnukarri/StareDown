@@ -105,9 +105,9 @@ func generate_map() -> void:
 	place_spawn_and_exit()
 	#print_map()
 	build_3d()
-	spawn_angel()
 	spawn_batteries()
 	spawn_diary_pages()
+	spawn_angel()
 	spawn_exit_gate()
 	PropPlacer.new().place(self, _generated, noise_object.seed ^ 0x5EED)
 	Globals.map_ready = true
@@ -509,8 +509,32 @@ func spawn_angel() -> void:
 		return
 
 	var count := mini(min_angels + Globals.loop - 1, max_angels)
-	var posts: Array[Vector2i] = [far.pick_random()]
-	while posts.size() < mini(count, far.size()):
+
+	var pages: Array = get_tree().get_nodes_in_group("diary")
+	pages.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		var sa := world_to_square(a.global_position)
+		var sb := world_to_square(b.global_position)
+		return dist[idx(sa.x, sa.y)] < dist[idx(sb.x, sb.y)])
+	var guarded: Array = []
+	if pages.size() > 1:
+		guarded = pages.slice(maxi(1, pages.size() - count), pages.size())
+	var spawn_sq := _find_cell(Globals.CellType.SPAWN)
+	for page: Node3D in guarded:
+		var psq := world_to_square(page.global_position)
+		var angel: Node3D = angel_scene.instantiate()
+		angel.is_guard = true
+		angel.guard_page = page
+		angel.home_square = psq
+		var start := _guard_start_square(psq, spawn_sq)
+		angel.position = map_to_local(square_to_cell(start.x, start.y)) + Vector3.UP * 3.0
+		angel.add_to_group("angel")
+		_generated.add_child(angel)
+
+	var roamers := count - guarded.size()
+	var posts: Array[Vector2i] = []
+	if roamers > 0:
+		posts.append(far.pick_random())
+	while posts.size() < mini(roamers, far.size()):
 		var best: Vector2i = far[0]
 		var best_gap := -1
 		for c in far:
@@ -527,12 +551,28 @@ func spawn_angel() -> void:
 		angel.position = map_to_local(square_to_cell(sq.x, sq.y)) + Vector3.UP * 3.0
 		angel.add_to_group("angel")
 		_generated.add_child(angel)
-	print("Angels spawned: ", mini(count, far.size()), " (loop ", Globals.loop, ")")
+	print("Angels spawned: ", guarded.size() + posts.size(), " (", guarded.size(), " guarding pages, ", posts.size(), " roaming; loop ", Globals.loop, ")")
+
+
+func _guard_start_square(page_sq: Vector2i, spawn_sq: Vector2i) -> Vector2i:
+	var options: Array[Vector2i] = []
+	for dz in range(-4, 5):
+		for dx in range(-4, 5):
+			var sq := Vector2i(page_sq.x + dx, page_sq.y + dz)
+			if sq == page_sq or not is_walkable(sq.x, sq.y):
+				continue
+			if absi(sq.x - spawn_sq.x) + absi(sq.y - spawn_sq.y) < 8:
+				continue
+			options.append(sq)
+	return options.pick_random() if not options.is_empty() else page_sq
+
 
 func _distance_map(start: Vector2i) -> PackedInt32Array:
 	var dist := PackedInt32Array()
 	dist.resize(Globals.MAP_SIZE * Globals.MAP_SIZE)
 	dist.fill(-1)
+	if not in_bounds(start.x, start.y):
+		return dist
 	dist[idx(start.x, start.y)] = 0
 	var queue: Array[Vector2i] = [start]
 	while not queue.is_empty():
@@ -579,6 +619,16 @@ func spawn_batteries() -> void:
 			_generated.add_child(b)
 			placed += 1
 	print("Batteries placed: ", placed)
+
+func spawn_battery_at(sq: Vector2i) -> void:
+	if battery_scene == null:
+		return
+	var b: Node3D = battery_scene.instantiate()
+	b.position = map_to_local(square_to_cell(sq.x, sq.y))
+	b.position.y = item_height
+	b.add_to_group("battery")
+	_generated.add_child(b)
+
 
 func spawn_diary_pages() -> void:
 	if diary_scene == null:

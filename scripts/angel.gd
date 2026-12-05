@@ -11,6 +11,11 @@ extends CharacterBody3D
 @export var repath_interval: float = 1.0
 @export_group("Hunting range")
 @export var hunt_range: float = 60.0
+@export var sense_distance: float = 10.0
+@export var chase_distance: float = 25.0
+@export var catch_distance: float = 1.4
+@export_group("Page guarding")
+@export var guard_radius_squares: int = 6
 @export_group("Guard post (keeps angels spread out)")
 @export var patrol_radius_squares: int = 12
 @export var min_spacing_squares: int = 8
@@ -39,6 +44,8 @@ var _repath_timer := 0.0
 var _was_lit := false
 var _seen_dist := -1.0
 var _keep_clear: Array[Vector2i] = []  # squares holding pages, batteries or the gate: never a wander destination
+var is_guard := false              # set by the maze: this angel patrols around a diary page
+var guard_page: Node3D
 var home_square := Vector2i(-1, -1)  # this angel's guard post; set by the maze, or where it starts
 
 @onready var touch_area: Area3D = $Area3D
@@ -80,6 +87,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_follow_path()
 		_face_player()
+		_check_catch()
 
 	move_and_slide()
 	_update_audio(lit)
@@ -101,18 +109,20 @@ func _update_audio(lit: bool) -> void:
 	_was_lit = lit
 
 func _update_notice(delta: float) -> void:
-	var close := global_position.distance_to(_player.global_position) <= notice_distance
-	var torch_alert: bool = _player.flashlight_on and close
-	if not (torch_alert or _player.sprinting):
+	var dist := global_position.distance_to(_player.global_position)
+	var sensed := dist <= sense_distance            
+	var tracking := _hunting and dist <= chase_distance
+	var torch_alert: bool = _player.flashlight_on and dist <= notice_distance
+	if not (sensed or tracking or torch_alert or _player.sprinting):
 		return
 	_repath_timer -= delta
 	if _repath_timer > 0.0:
 		return
-	_repath_timer = repath_interval
+	_repath_timer = repath_interval * (0.4 if sensed else 1.0)
 	var path := _find_path(_current_square(), _maze.world_to_square(_player.global_position))
 	if path.is_empty():
 		return
-	if torch_alert or path.size() < sprint_alert_squares:
+	if sensed or tracking or torch_alert or path.size() < sprint_alert_squares:
 		_path = path
 		_hunting = true
 
@@ -138,7 +148,18 @@ func _update_ping(delta: float) -> void:
 
 
 func _follow_path() -> void:
+	var player_dist := global_position.distance_to(_player.global_position)
+	if _hunting and player_dist > hunt_range:
+		_path.clear()
+		_hunting = false
 	if _path.is_empty():
+		if player_dist <= sense_distance:
+			_hunting = true
+			var to_player := (_player.global_position - global_position) * Vector3(1, 0, 1)
+			var seek := to_player.normalized() * move_speed
+			velocity.x = seek.x
+			velocity.z = seek.z
+			return
 		_hunting = false
 		_choose_explore_target()
 		if _path.is_empty():
@@ -154,11 +175,6 @@ func _follow_path() -> void:
 		_path.pop_front()
 		return
 	var speed := move_speed
-	var player_dist := global_position.distance_to(_player.global_position)
-	if _hunting and player_dist > hunt_range:
-		_path.clear()
-		_hunting = false
-		return
 	if _hunting and player_dist > catchup_distance:
 		speed *= catchup_multiplier
 	var walk := to_goal.normalized() * speed
@@ -170,7 +186,8 @@ func _choose_explore_target() -> void:
 	var here := _current_square()
 	var others := _other_angel_squares()
 	_keep_clear = _pickup_squares()
-	var r := patrol_radius_squares
+	_refresh_guard()
+	var r := guard_radius_squares if guard_page else patrol_radius_squares
 	# First choice: somewhere around its own guard post, not near another angel.
 	for attempt in 60:
 		var target := Vector2i(randi_range(home_square.x - r, home_square.x + r), randi_range(home_square.y - r, home_square.y + r))
@@ -203,6 +220,33 @@ func _try_target(here: Vector2i, target: Vector2i, others: Array[Vector2i], keep
 		return false
 	_path = path
 	return true
+
+func _refresh_guard() -> void:
+	if not is_guard:
+		return
+	if guard_page and is_instance_valid(guard_page) and not guard_page.is_queued_for_deletion():
+		return
+	guard_page = null
+	var taken: Array[Node] = []
+	for a in get_tree().get_nodes_in_group("angel"):
+		if a != self and is_instance_valid(a) and a.guard_page:
+			taken.append(a.guard_page)
+	var best: Node3D = null
+	var best_gap := 1 << 30
+	var here := _current_square()
+	for p in get_tree().get_nodes_in_group("diary"):
+		if p.is_queued_for_deletion() or p in taken:
+			continue
+		var sq: Vector2i = _maze.world_to_square((p as Node3D).global_position)
+		var gap := absi(sq.x - here.x) + absi(sq.y - here.y)
+		if gap < best_gap:
+			best_gap = gap
+			best = p
+	if best:
+		guard_page = best
+		home_square = _maze.world_to_square(best.global_position)
+	else:
+		is_guard = false  # nothing left to guard: roams the whole maze
 
 
 func _pickup_squares() -> Array[Vector2i]:
@@ -299,7 +343,18 @@ func free_step(distance: float) -> void:
 
 
 func _on_body_entered(body: Node) -> void:
-	if _caught or not body.is_in_group("player"):
+	if body.is_in_group("player"):
+		_catch()
+
+
+func _check_catch() -> void:
+	var to_player := _player.global_position - global_position
+	if absf(to_player.y) < 2.5 and Vector2(to_player.x, to_player.z).length() <= catch_distance:
+		_catch()
+
+
+func _catch() -> void:
+	if _caught:
 		return
 	_caught = true
 	if _grind:

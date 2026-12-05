@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://ui/win_screen.tscn" id="12_win"]
 [ext_resource type="Script" path="res://scripts/map/guide.gd" id="13_guide"]
 [ext_resource type="PackedScene" path="res://ui/intro_screen.tscn" id="14_intro"]
+[ext_resource type="Script" path="res://scripts/map/battery_supply.gd" id="15_supply"]
 [ext_resource type="Script" path="res://scripts/quality/pickup_light_manager.gd" id="10_lights"]
 [ext_resource type="Resource" path="res://resources/atmosphere_settings.tres" id="5_atmo"]
 
@@ -64,3 +65,6 @@ script = ExtResource("10_lights")
 script = ExtResource("13_guide")
 
 [node name="IntroScreen" parent="." instance=ExtResource("14_intro")]
+
+[node name="BatterySupply" type="Node" parent="."]
+script = ExtResource("15_supply")
