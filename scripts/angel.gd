@@ -38,6 +38,7 @@ var _grind: AudioStreamPlayer3D
 var _repath_timer := 0.0
 var _was_lit := false
 var _seen_dist := -1.0
+var _keep_clear: Array[Vector2i] = []  # squares holding pages, batteries or the gate: never a wander destination
 var home_square := Vector2i(-1, -1)  # this angel's guard post; set by the maze, or where it starts
 
 @onready var touch_area: Area3D = $Area3D
@@ -168,6 +169,7 @@ func _follow_path() -> void:
 func _choose_explore_target() -> void:
 	var here := _current_square()
 	var others := _other_angel_squares()
+	_keep_clear = _pickup_squares()
 	var r := patrol_radius_squares
 	# First choice: somewhere around its own guard post, not near another angel.
 	for attempt in 60:
@@ -190,6 +192,8 @@ func _try_target(here: Vector2i, target: Vector2i, others: Array[Vector2i], keep
 		return false
 	if absi(target.x - here.x) + absi(target.y - here.y) < min_explore_distance:
 		return false
+	if target in _keep_clear:
+		return false  # do not park on a pickup or the gate and block the way to it
 	if keep_spacing:
 		for o in others:
 			if absi(target.x - o.x) + absi(target.y - o.y) < min_spacing_squares:
@@ -199,6 +203,15 @@ func _try_target(here: Vector2i, target: Vector2i, others: Array[Vector2i], keep
 		return false
 	_path = path
 	return true
+
+
+func _pickup_squares() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for g in ["battery", "diary", "exit_gate"]:
+		for n in get_tree().get_nodes_in_group(g):
+			if is_instance_valid(n):
+				out.append(_maze.world_to_square((n as Node3D).global_position))
+	return out
 
 
 func _other_angel_squares() -> Array[Vector2i]:

@@ -26,7 +26,7 @@ func _ready() -> void:
 
 	e.fog_enabled = true
 	e.fog_sky_affect = 0.0
-	e.volumetric_fog_albedo = settings.high_fog_color
+	e.volumetric_fog_albedo = settings.volumetric_color
 	e.volumetric_fog_density = settings.volumetric_density
 	e.volumetric_fog_length = settings.volumetric_length
 	e.volumetric_fog_emission = Color.BLACK
@@ -39,9 +39,7 @@ func _apply_quality() -> void:
 	var p := Quality.preset()
 	var e := environment
 	e.glow_enabled = p.glow
-	# Full quality keeps the original thin light fog; lower levels use darker, denser fog to hide the shorter draw distance.
-	e.fog_light_color = settings.high_fog_color if p.volumetric else settings.fog_color
-	e.fog_density = settings.high_depth_fog_density if p.volumetric else settings.depth_fog_density
-	# Volumetric fog exists only on Forward+; Compatibility (web) ignores the flag.
+	e.fog_light_color = settings.fog_color
+	e.fog_density = settings.depth_fog_density
 	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
 	e.volumetric_fog_enabled = p.volumetric and settings.use_volumetric_fog and forward_plus
