@@ -119,7 +119,7 @@ func _update_notice(delta: float) -> void:
 	if _repath_timer > 0.0:
 		return
 	_repath_timer = repath_interval * (0.4 if sensed else 1.0)
-	var path := _find_path(_current_square(), _maze.world_to_square(_player.global_position))
+	var path := _find_path(_current_square(), _player_square())
 	if path.is_empty():
 		return
 	if sensed or tracking or torch_alert or path.size() < sprint_alert_squares:
@@ -139,7 +139,7 @@ func _update_ping(delta: float) -> void:
 	_ping_timer = randf_range(ping_min, ping_max)
 
 	if _torch_on_time >= torch_on_limit and global_position.distance_to(_player.global_position) <= hunt_range:
-		var player_square: Vector2i = _maze.world_to_square(_player.global_position)
+		var player_square: Vector2i = _player_square()
 		var path := _find_path(_current_square(), player_square)
 		if not path.is_empty():
 			_path = path
@@ -268,6 +268,27 @@ func _other_angel_squares() -> Array[Vector2i]:
 			out.append(a._path.back())
 	return out
 
+func _player_square() -> Vector2i:
+	var sq: Vector2i = _maze.world_to_square(_player.global_position)
+	if _maze.is_walkable(sq.x, sq.y):
+		return sq
+	var local: Vector3 = _maze.to_local(_player.global_position)
+	var origin: Vector3 = _maze.map_to_local(_maze.square_to_cell(0, 0))
+	var fx: float = (local.x - origin.x) / _maze.PIECE_SIZE
+	var fz: float = (local.z - origin.z) / _maze.PIECE_SIZE
+	var best := sq
+	var best_d := INF
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			var c := Vector2i(sq.x + dx, sq.y + dz)
+			if not _maze.is_walkable(c.x, c.y):
+				continue
+			var d := Vector2(c.x - fx, c.y - fz).length_squared()
+			if d < best_d:
+				best_d = d
+				best = c
+	return best
+
 
 func _current_square() -> Vector2i:
 	return _maze.world_to_square(global_position)
@@ -333,7 +354,7 @@ func _has_line_of_sight(from: Vector3, to: Vector3) -> bool:
 func free_step(distance: float) -> void:
 	if _caught or not _player:
 		return
-	var path := _find_path(_current_square(), _maze.world_to_square(_player.global_position))
+	var path := _find_path(_current_square(), _player_square())
 	var target := _player.global_position
 	if not path.is_empty():
 		target = _maze.to_global(_maze.map_to_local(_maze.square_to_cell(path[0].x, path[0].y)))
