@@ -13,7 +13,7 @@ func _ready() -> void:
 	quit_button.pressed.connect(_on_quit_pressed)
 	Globals.input_device_changed.connect(_update_hint)
 	_update_hint()
-	play_button.grab_focus()  # keyboard / controller can navigate immediately
+	play_button.grab_focus()
 
 
 func _on_play_pressed() -> void:
@@ -26,8 +26,8 @@ func _on_quit_pressed() -> void:
 
 
 func _update_hint() -> void:
-	var label := InputPrompts.joy_label(&"ui_accept")
-	if Globals.using_controller and label != "":
+	var label := InputPrompts.current_label(&"ui_accept")
+	if label != "":
 		controller_hint.show_prompt(label, "select")
 	else:
 		controller_hint.hide_prompt()

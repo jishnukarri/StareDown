@@ -11,6 +11,7 @@ extends GridMap
 @export var battery_zone_size: int = 8
 @export var min_angels: int = 3
 @export var max_angels: int = 5
+@export var exit_gate_scene: PackedScene = preload("res://scenes/exit_gate.tscn")
 @export var diary_scene: PackedScene = preload("res://scenes/diary_pickup.tscn")
 
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
@@ -70,7 +71,8 @@ func _ready() -> void:
 	print("Maze seed: ", noise_object.seed)
 	
 	generate_map()
-	Messages.show_message("Find the 5 pages. Find the gate. Keep the light on them.", 5.0)
+	if not Globals.show_intro:
+		Messages.show_message("Find the 5 pages. Find the gate. Keep the light on them.", 5.0)
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		player.global_position = get_spawn_world_position()
@@ -106,6 +108,7 @@ func generate_map() -> void:
 	spawn_angel()
 	spawn_batteries()
 	spawn_diary_pages()
+	spawn_exit_gate()
 	PropPlacer.new().place(self, _generated, noise_object.seed ^ 0x5EED)
 	Globals.map_ready = true
 	Globals._map_generated.emit()
@@ -506,10 +509,21 @@ func spawn_angel() -> void:
 		return
 
 	var count := mini(min_angels + Globals.loop - 1, max_angels)
-	far.shuffle()
-	for i in mini(count, far.size()):
+	var posts: Array[Vector2i] = [far.pick_random()]
+	while posts.size() < mini(count, far.size()):
+		var best: Vector2i = far[0]
+		var best_gap := -1
+		for c in far:
+			var gap := 1 << 30
+			for p in posts:
+				gap = mini(gap, absi(c.x - p.x) + absi(c.y - p.y))
+			if gap > best_gap:
+				best_gap = gap
+				best = c
+		posts.append(best)
+	for sq in posts:
 		var angel: Node3D = angel_scene.instantiate()
-		var sq: Vector2i = far[i]
+		angel.home_square = sq
 		angel.position = map_to_local(square_to_cell(sq.x, sq.y)) + Vector3.UP * 3.0
 		angel.add_to_group("angel")
 		_generated.add_child(angel)
@@ -603,3 +617,22 @@ func spawn_diary_pages() -> void:
 		_generated.add_child(page)
 		placed += 1
 	print("Diary pages placed: ", placed, " (found so far: ", Globals.pages_found, ")")
+
+func spawn_exit_gate() -> void:
+	if exit_gate_scene == null:
+		return
+	var exit := _find_cell(Globals.CellType.EXIT)
+	var open := open_mask(exit.x, exit.y)
+	var side := NORTH
+	for s: int in SIDE_DIRS:
+		if not open & s:
+			side = s
+			break
+	var d: Vector2i = SIDE_DIRS[side]
+	var outward := Vector3(d.x, 0.0, d.y)
+	var wall_distance := 1.7 if is_hall(open) else 2.7
+	var gate: Node3D = exit_gate_scene.instantiate()
+	gate.position = map_to_local(square_to_cell(exit.x, exit.y)) + outward * wall_distance
+	gate.position.y = FLOOR_Y
+	gate.rotation.y = atan2(-outward.x, -outward.z)
+	_generated.add_child(gate)

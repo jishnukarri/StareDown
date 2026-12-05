@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/map/exit_gate.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.13, 0.13, 0.14, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="Post"]
+material = SubResource("Iron")
+size = Vector3(0.3, 3.6, 0.4)
+
+[sub_resource type="BoxMesh" id="Lintel"]
+material = SubResource("Iron")
+size = Vector3(3.4, 0.3, 0.4)
+
+[sub_resource type="BoxMesh" id="VBar"]
+material = SubResource("Iron")
+size = Vector3(0.08, 3.3, 0.08)
+
+[sub_resource type="BoxMesh" id="HBar"]
+material = SubResource("Iron")
+size = Vector3(1.4, 0.1, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="OpeningMat"]
+shading_mode = 0
+albedo_color = Color(0.78, 0.92, 0.82, 1)
+disable_fog = true
+
+[sub_resource type="QuadMesh" id="OpeningQuad"]
+material = SubResource("OpeningMat")
+size = Vector2(3.0, 3.5)
+
+[sub_resource type="BoxShape3D" id="BlockerShape"]
+size = Vector3(3.4, 3.5, 0.4)
+
+[sub_resource type="BoxShape3D" id="TriggerShape"]
+size = Vector3(3.2, 3.0, 2.4)
+
+[node name="ExitGate" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="PostL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 1.8, 0)
+mesh = SubResource("Post")
+
+[node name="PostR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 1.8, 0)
+mesh = SubResource("Post")
+
+[node name="Lintel" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.65, 0)
+mesh = SubResource("Lintel")
+
+[node name="LeafL" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 0.05)
+
+[node name="Bar0" type="MeshInstance3D" parent="Model/LeafL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.7, 0)
+mesh = SubResource("VBar")
+
+[node name="Bar1" type="MeshInstance3D" parent="Model/LeafL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.7, 0)
+mesh = SubResource("VBar")
+
+[node name="Bar2" type="MeshInstance3D" parent="Model/LeafL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.7, 0)
+mesh = SubResource("VBar")
+
+[node name="Bar3" type="MeshInstance3D" parent="Model/LeafL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.7, 0)
+mesh = SubResource("VBar")
+
+[node name="Bar4" type="MeshInstance3D" parent="Model/LeafL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.7, 0)
+mesh = SubResource("VBar")
+
+[node name="Rail0" type="MeshInstance3D" parent="Model/LeafL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.5, 0)
+mesh = SubResource("HBar")
+
+[node name="Rail1" type="MeshInstance3D" parent="Model/LeafL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 2.9, 0)
+mesh = SubResource("HBar")
+
+[node name="LeafR" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 0.05)
+
+[node name="Bar0" type="MeshInstance3D" parent="Model/LeafR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0, 1.7, 0)
+mesh = SubResource("VBar")
+
+[node name="Bar1" type="MeshInstance3D" parent="Model/LeafR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.7, 0)
+mesh = SubResource("VBar")
+
+[node name="Bar2" type="MeshInstance3D" parent="Model/LeafR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.7, 0)
+mesh = SubResource("VBar")
+
+[node name="Bar3" type="MeshInstance3D" parent="Model/LeafR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.7, 0)
+mesh = SubResource("VBar")
+
+[node name="Bar4" type="MeshInstance3D" parent="Model/LeafR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.7, 0)
+mesh = SubResource("VBar")
+
+[node name="Rail0" type="MeshInstance3D" parent="Model/LeafR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.5, 0)
+mesh = SubResource("HBar")
+
+[node name="Rail1" type="MeshInstance3D" parent="Model/LeafR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 2.9, 0)
+mesh = SubResource("HBar")
+
+[node name="Opening" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -0.08)
+visible = false
+cast_shadow = 0
+mesh = SubResource("OpeningQuad")
+
+[node name="Blocker" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+shape = SubResource("BlockerShape")
+
+[node name="Trigger" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Trigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 1.2)
+shape = SubResource("TriggerShape")

@@ -31,6 +31,7 @@ func play(angel: Node3D) -> void:
 		return
 	_running = true
 	Globals.dying = true
+	Audio.play_background("death_laugh", -3.0)
 	show()
 	var player := get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if player:
@@ -120,6 +121,7 @@ func _input(event: InputEvent) -> void:
 
 func _finish() -> void:
 	_can_continue = false
+	Audio.stop_background()  # do not carry the laugh into the next loop
 	Globals.dying = false
 	Globals.loop += 8
 	get_tree().reload_current_scene()

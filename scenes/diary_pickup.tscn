@@ -52,3 +52,9 @@ visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 cast_shadow = 0
 mesh = SubResource("GlowQuadD")
+
+[node name="Beacon" type="AudioStreamPlayer3D" parent="."]
+volume_db = -14.0
+unit_size = 3.0
+max_distance = 18.0
+bus = &"Ambience"

@@ -41,8 +41,13 @@ static func key_label(action: StringName) -> String:
 		if e is InputEventKey:
 			var code: int = e.physical_keycode
 			if code != 0:
-				code = DisplayServer.keyboard_get_keycode_from_physical(code)
+				if DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
+					code = DisplayServer.keyboard_get_keycode_from_physical(code)
 			else:
 				code = e.keycode
 			return OS.get_keycode_string(code)
 	return ""
+
+
+static func current_label(action: StringName, device: int = 0) -> String:
+	return joy_label(action, device) if Globals.using_controller else key_label(action)

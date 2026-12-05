@@ -5,7 +5,6 @@ const PAGE := preload("res://scenes/props/torn_page.tscn")
 const COBWEB := preload("res://scenes/props/cobweb.tscn")
 const IVY := preload("res://scenes/props/ivy.tscn")
 const SKULL := preload("res://scenes/props/skull.tscn")
-const EXIT := preload("res://scenes/exit.tscn")
 const DRIP := preload("res://scripts/audio/drip_emitter.gd")
 const DRIP_COUNT := 12
 
@@ -46,7 +45,6 @@ func place(maze: GridMap, parent: Node3D, seed_value: int) -> void:
 			else:
 				others.append(sq)
 
-	_place_exit(exit)
 	_place_remains(dead_ends)
 	_place_pages(dead_ends)
 	_place_cobwebs(dead_ends + others)
@@ -54,19 +52,6 @@ func place(maze: GridMap, parent: Node3D, seed_value: int) -> void:
 	_place_drips(dead_ends + others)
 	print("Props seed ", seed_value, " dead ends: ", dead_ends.size())
 
-
-
-func _place_exit(exit: Vector2i) -> void:
-	var open: int = _maze.open_mask(exit.x, exit.y)
-	var side := _closed_sides(open)
-	if side.is_empty():
-		return
-	var s: int = side[0]
-	var d := _dir(s)
-	var e: Node3D = EXIT.instantiate()
-	e.position = _center(exit) + d * (HALF - 0.4)
-	e.rotation.y = _yaw(-d)
-	_parent.add_child(e)
 
 
 func _place_remains(dead_ends: Array[Vector2i]) -> void:

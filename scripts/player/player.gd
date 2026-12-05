@@ -320,8 +320,8 @@ func _update_interaction(delta: float) -> void:
 func _update_prompt() -> void:
 	if interact_prompt == null:
 		return
-	var label := InputPrompts.joy_label("interact", _first_joypad())
-	if Globals.using_controller and is_instance_valid(current_interactable) and label != "":
+	var label := InputPrompts.current_label(&"interact", _first_joypad())
+	if is_instance_valid(current_interactable) and label != "":
 		var text = current_interactable.get("prompt_text")
 		interact_prompt.show_prompt(label, text if text else "interact")
 	else:

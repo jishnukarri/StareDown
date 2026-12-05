@@ -6,6 +6,8 @@ extends Control
 @export var angel_color := Color(0.6, 0.2, 1.0)
 @export var player_color := Color(1.0, 0.15, 0.15)
 @export var angel_reveal_interval: float = 1.0
+@export var gate_color := Color(1.0, 0.82, 0.3)
+@export var next_page_color := Color(1.0, 0.85, 0.4)
 
 
 var _angel_snapshot: Array[Vector2i] = []
@@ -14,6 +16,7 @@ var _snapshot_timer: float = 0.0
 
 var _maze: Node
 var _player: Node3D
+var _guide: Node
 
 
 func _ready() -> void:
@@ -40,6 +43,8 @@ func _process(_delta: float) -> void:
 		_maze = get_tree().get_first_node_in_group("maze")
 	if not _player:
 		_player = get_tree().get_first_node_in_group("player")
+	if not _guide:
+		_guide = get_tree().get_first_node_in_group("guide")
 	queue_redraw()
 
 
@@ -53,14 +58,26 @@ func _draw() -> void:
 	var cell := minf(size.x, size.y) * screen_fill / n
 	var origin := (size - Vector2(n, n) * cell) / 2.0
 
+	var all_pages := Globals.pages_found >= Globals.PAGES_TOTAL
 	for z in n:
 		for x in n:
 			var color: Color
 			match _maze.get_cell(x, z):
-				Globals.CellType.CORRIDOR, Globals.CellType.EXIT: color = corridor_color
+				Globals.CellType.CORRIDOR: color = corridor_color
+				Globals.CellType.EXIT: color = gate_color if all_pages else corridor_color
 				Globals.CellType.SPAWN: color = spawn_color
 				_: continue
 			draw_rect(Rect2(origin + Vector2(x, z) * cell, Vector2(cell, cell)), color)
+
+	if _guide and _guide.has_next and not all_pages:
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.004)
+		var centre: Vector2 = origin + (_guide.area_center + Vector2(0.5, 0.5)) * cell
+		var radius: float = _guide.area_radius * cell
+		var c := next_page_color
+		c.a = 0.08 + 0.14 * pulse
+		draw_circle(centre, radius, c)
+		c.a = 0.35 + 0.35 * pulse
+		draw_arc(centre, radius, 0.0, TAU, 48, c, 2.0)
 
 	# Angels
 	# fades the colour based on time

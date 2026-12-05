@@ -9,6 +9,9 @@
 [ext_resource type="PackedScene" path="res://ui/heartbeat_overlay.tscn" id="8_heart"]
 [ext_resource type="PackedScene" path="res://ui/death_screen.tscn" id="9_death"]
 [ext_resource type="PackedScene" path="res://ui/blink_overlay.tscn" id="11_blink"]
+[ext_resource type="PackedScene" path="res://ui/win_screen.tscn" id="12_win"]
+[ext_resource type="Script" path="res://scripts/map/guide.gd" id="13_guide"]
+[ext_resource type="PackedScene" path="res://ui/intro_screen.tscn" id="14_intro"]
 [ext_resource type="Script" path="res://scripts/quality/pickup_light_manager.gd" id="10_lights"]
 [ext_resource type="Resource" path="res://resources/atmosphere_settings.tres" id="5_atmo"]
 
@@ -54,3 +57,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, 6)
 script = ExtResource("10_lights")
 
 [node name="BlinkOverlay" parent="." instance=ExtResource("11_blink")]
+
+[node name="WinScreen" parent="." instance=ExtResource("12_win")]
+
+[node name="Guide" type="Node" parent="."]
+script = ExtResource("13_guide")
+
+[node name="IntroScreen" parent="." instance=ExtResource("14_intro")]

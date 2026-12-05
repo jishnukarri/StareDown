@@ -22,7 +22,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Globals.dying:
+	if Globals.dying or Globals.won or Globals.intro_open:
 		return
 	if event.is_action_pressed("pause"):  # Esc or controller Start
 		toggle()
@@ -59,8 +59,8 @@ func _on_main_menu_pressed() -> void:
 
 
 func _update_hint() -> void:
-	var label := InputPrompts.joy_label(&"ui_accept")
-	if Globals.using_controller and label != "":
+	var label := InputPrompts.current_label(&"ui_accept")
+	if label != "":
 		controller_hint.show_prompt(label, "select")
 	else:
 		controller_hint.hide_prompt()

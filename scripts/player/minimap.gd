@@ -6,7 +6,7 @@ extends Control
 @export var background_color := Color(0.0, 0.0, 0.0, 0.6)
 @export var corridor_color := Color(0.75, 0.75, 0.75, 0.9)
 @export var spawn_color := Color(0.3, 0.6, 1.0)
-@export var exit_color := Color(0.3, 1.0, 0.4)
+@export var exit_color := Color(1.0, 0.82, 0.3)  # the gate, shown only once every page is found
 @export var player_color := Color(1.0, 0.15, 0.15)
 
 var _maze: GridMap
@@ -46,12 +46,23 @@ func _draw() -> void:
 			match _maze.get_cell(centre.x + dx, centre.y + dz):
 				Globals.CellType.CORRIDOR: color = corridor_color
 				Globals.CellType.SPAWN: color = spawn_color
-				Globals.CellType.EXIT: color = exit_color
+				Globals.CellType.EXIT: color = exit_color if Globals.pages_found >= Globals.PAGES_TOTAL else corridor_color
 				_: continue  # wall: leave the background showing
 			var pos := Vector2(dx + view_radius, dz + view_radius) * square_px
 			draw_rect(Rect2(pos, Vector2(square_px, square_px)), color)
 
-	# Player arrow, pointing where the player looks (Godot's forward is -Z)
+	if Globals.pages_found >= Globals.PAGES_TOTAL:
+		var exit_sq := _find_exit()
+		var off := Vector2(exit_sq - centre)
+		if exit_sq.x >= 0 and (absi(exit_sq.x - centre.x) > view_radius or absi(exit_sq.y - centre.y) > view_radius):
+			var to_gate := off.normalized()
+			var middle := Vector2.ONE * (view_radius + 0.5) * square_px
+			var at := middle + to_gate * (view_radius + 0.2) * square_px * 0.95
+			draw_colored_polygon(PackedVector2Array([
+				at + to_gate * square_px * 0.6,
+				at + to_gate.rotated(2.4) * square_px * 0.5,
+				at + to_gate.rotated(-2.4) * square_px * 0.5]), exit_color)
+
 	var forward := -_player.global_transform.basis.z
 	var dir := Vector2(forward.x, forward.z).normalized()
 	var mid := Vector2.ONE * (view_radius + 0.5) * square_px
@@ -72,3 +83,10 @@ func _draw() -> void:
 		var offset := Vector2(sq.x - centre.x + view_radius, sq.y - centre.y + view_radius)
 		if absi(sq.x - centre.x) <= view_radius and absi(sq.y - centre.y) <= view_radius:
 			draw_circle((offset + Vector2(0.5, 0.5)) * square_px, square_px * 0.35, Color(0.6, 0.2, 1.0))
+
+
+func _find_exit() -> Vector2i:
+	for i in Globals.map_data.size():
+		if Globals.map_data[i] == Globals.CellType.EXIT:
+			return Vector2i(i % Globals.MAP_SIZE, i / Globals.MAP_SIZE)
+	return Vector2i(-1, -1)

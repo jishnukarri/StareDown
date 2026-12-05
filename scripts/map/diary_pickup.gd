@@ -2,7 +2,8 @@ extends Area3D
 signal collected
 
 @export var prompt_text: String = "take the page"
-@export var pickup_sound: AudioStream  # optional paper rustle
+@export var pickup_sound: AudioStream
+@export var beacon_stream: AudioStream
 @export var bob_height := 0.05
 @export var glow_energy := 0.3
 @export var model_mesh: StringName = &"Object_4"
@@ -55,6 +56,19 @@ func _show_only_model_mesh() -> void:
 		(mi as MeshInstance3D).visible = (mi == keep)
 	var centre := to_local((keep.global_transform * keep.get_aabb()).get_center())
 	model.position -= Vector3(centre.x, 0.0, centre.z)
+
+
+func set_beacon(on: bool) -> void:
+	var b := get_node_or_null("Beacon") as AudioStreamPlayer3D
+	if b == null:
+		return
+	if on:
+		if b.stream == null:
+			b.stream = beacon_stream if beacon_stream else BeaconSound.make()
+		if not b.playing:
+			b.play()
+	else:
+		b.stop()
 
 
 func interact(_player: Node) -> void:

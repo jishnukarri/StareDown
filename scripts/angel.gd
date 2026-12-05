@@ -9,6 +9,11 @@ extends CharacterBody3D
 @export var min_explore_distance: int = 5
 @export var notice_distance: float = 14.0
 @export var repath_interval: float = 1.0
+@export_group("Hunting range")
+@export var hunt_range: float = 60.0
+@export_group("Guard post (keeps angels spread out)")
+@export var patrol_radius_squares: int = 12
+@export var min_spacing_squares: int = 8
 @export_group("Catch-up speed")
 @export var catchup_distance: float = 20.0
 @export var catchup_multiplier: float = 1.8 
@@ -33,6 +38,7 @@ var _grind: AudioStreamPlayer3D
 var _repath_timer := 0.0
 var _was_lit := false
 var _seen_dist := -1.0
+var home_square := Vector2i(-1, -1)  # this angel's guard post; set by the maze, or where it starts
 
 @onready var touch_area: Area3D = $Area3D
 
@@ -42,6 +48,8 @@ func _ready() -> void:
 	_maze = get_tree().get_first_node_in_group("maze")
 	_player = get_tree().get_first_node_in_group("player")
 	touch_area.body_entered.connect(_on_body_entered)
+	if home_square == Vector2i(-1, -1):
+		home_square = _current_square()
 	_ping_timer = randf_range(ping_min, ping_max)
 	_grind = AudioStreamPlayer3D.new()
 	_grind.name = "Grind"
@@ -119,7 +127,7 @@ func _update_ping(delta: float) -> void:
 		return
 	_ping_timer = randf_range(ping_min, ping_max)
 
-	if _torch_on_time >= torch_on_limit:
+	if _torch_on_time >= torch_on_limit and global_position.distance_to(_player.global_position) <= hunt_range:
 		var player_square: Vector2i = _maze.world_to_square(_player.global_position)
 		var path := _find_path(_current_square(), player_square)
 		if not path.is_empty():
@@ -145,8 +153,13 @@ func _follow_path() -> void:
 		_path.pop_front()
 		return
 	var speed := move_speed
-	if global_position.distance_to(_player.global_position) > catchup_distance:
-		speed *= catchup_multiplier  # far away: close the gap quickly
+	var player_dist := global_position.distance_to(_player.global_position)
+	if _hunting and player_dist > hunt_range:
+		_path.clear()
+		_hunting = false
+		return
+	if _hunting and player_dist > catchup_distance:
+		speed *= catchup_multiplier
 	var walk := to_goal.normalized() * speed
 	velocity.x = walk.x
 	velocity.z = walk.z
@@ -154,16 +167,49 @@ func _follow_path() -> void:
 
 func _choose_explore_target() -> void:
 	var here := _current_square()
+	var others := _other_angel_squares()
+	var r := patrol_radius_squares
+	# First choice: somewhere around its own guard post, not near another angel.
+	for attempt in 60:
+		var target := Vector2i(randi_range(home_square.x - r, home_square.x + r), randi_range(home_square.y - r, home_square.y + r))
+		if _try_target(here, target, others, true):
+			return
+	# Nothing suitable in its area: anywhere in the maze, still away from the others.
 	for attempt in 40:
 		var target := Vector2i(randi_range(0, Globals.MAP_SIZE - 1), randi_range(0, Globals.MAP_SIZE - 1))
-		if not _maze.is_walkable(target.x, target.y):
-			continue
-		if absi(target.x - here.x) + absi(target.y - here.y) < min_explore_distance:
-			continue
-		var path := _find_path(here, target)
-		if not path.is_empty():
-			_path = path
+		if _try_target(here, target, others, true):
 			return
+	for attempt in 40:  # last resort: ignore spacing so it never just stands still
+		var target := Vector2i(randi_range(0, Globals.MAP_SIZE - 1), randi_range(0, Globals.MAP_SIZE - 1))
+		if _try_target(here, target, others, false):
+			return
+
+
+func _try_target(here: Vector2i, target: Vector2i, others: Array[Vector2i], keep_spacing: bool) -> bool:
+	if not _maze.is_walkable(target.x, target.y):
+		return false
+	if absi(target.x - here.x) + absi(target.y - here.y) < min_explore_distance:
+		return false
+	if keep_spacing:
+		for o in others:
+			if absi(target.x - o.x) + absi(target.y - o.y) < min_spacing_squares:
+				return false
+	var path := _find_path(here, target)
+	if path.is_empty():
+		return false
+	_path = path
+	return true
+
+
+func _other_angel_squares() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for a in get_tree().get_nodes_in_group("angel"):
+		if a == self or not is_instance_valid(a):
+			continue
+		out.append(a._current_square())
+		if not a._path.is_empty():
+			out.append(a._path.back())
+	return out
 
 
 func _current_square() -> Vector2i:

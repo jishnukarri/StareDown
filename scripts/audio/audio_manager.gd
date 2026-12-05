@@ -6,6 +6,7 @@ const SOUNDS := {
 	"statue_sting": "res://assets/audio/compressed/sting.ogg",
 	"torch_click": "res://assets/audio/compressed/flashlight_click.wav",
 	"torch_sputter": "res://assets/audio/compressed/sputter.ogg",
+	"death_laugh": "res://assets/audio/compressed/end.ogg",  # Creepy Girl Laugh by IENBA (CC0), plays while the player dies
 }
 const LOOPS := ["wind", "statue_grind"]
 
@@ -15,6 +16,7 @@ var _cache := {}
 var _warned := {}
 var _last_sting := -999.0
 var _active_oneshots := 0
+var _background: AudioStreamPlayer
 const MAX_ONESHOTS := 6
 
 
@@ -87,6 +89,32 @@ func play_at(key: String, pos: Vector3, db := 0.0, pitch_var := 0.05, bus := &"S
 		_active_oneshots -= 1
 		p.queue_free())
 	p.play()
+
+
+func play_background(key: String, db := 0.0) -> void:
+	var s := pick(key)
+	if s == null:
+		return
+	stop_background(0.0)
+	_background = AudioStreamPlayer.new()
+	_background.stream = s
+	_background.bus = &"SFX"
+	_background.volume_db = db
+	add_child(_background)
+	_background.play()
+
+
+func stop_background(fade := 0.4) -> void:
+	if _background == null or not is_instance_valid(_background):
+		return
+	var p := _background
+	_background = null
+	if fade <= 0.0:
+		p.queue_free()
+		return
+	var t := create_tween()
+	t.tween_property(p, "volume_db", -60.0, fade)
+	t.tween_callback(p.queue_free)
 
 
 func play_sting() -> void:
